@@ -1,0 +1,86 @@
+# 平台知识：美国亚马逊
+# 注意：下面的人群分布是为了让模拟人群多样而设定的「示意分布」，不是真实的市场统计数据。
+#       接入真实客户时，应由客户的运营数据或第三方调研数据来校准。
+
+id: amazon_us
+name: 美国亚马逊（Amazon.com）
+market_description: 美国线上消费市场
+currency: USD
+
+# 给模拟买家的市场背景（会填进 shopper_simulator 的 market_context）
+market_context: |
+  你在 Amazon.com 上购物。你知道搜索结果里通常有很多同类商品可以比较；
+  很多商品支持 Prime 快速配送；亚马逊上的评价数量和星级会显著影响你的信任；
+  你对不熟悉的品牌会比对知名品牌更谨慎。
+
+# 决策路径：按顺序逐个环节展示。product_fields 表示这一环节能看到商品 JSON 的哪些字段。
+stages:
+  - id: search_card
+    name: 搜索结果卡片
+    description: 你在搜索结果列表里看到了这个商品的卡片，旁边还有很多同类商品。你会点进去吗？
+    product_fields: [search_card, market_alternatives]
+  - id: detail_page
+    name: 商品详情页
+    description: 你点进了商品详情页，看到了标题、图片、五点描述和商品详情。
+    product_fields: [detail_page]
+  - id: reviews
+    name: 评价区
+    description: 你往下滑到了评价区，看到了评分分布和一些评价。
+    product_fields: [reviews]
+  - id: shipping_returns
+    name: 配送与退货
+    description: 你查看了配送时间、卖家信息、退货和保修政策。
+    product_fields: [shipping_returns]
+  - id: checkout
+    name: 下单
+    description: 你把商品放进了购物车，准备结账，看到了最终价格。
+    product_fields: [checkout]
+
+# 人设分层维度：由代码按权重抽样，保证人群分布可控
+persona_dimensions:
+  age_band:
+    "18-24": 0.15
+    "25-34": 0.25
+    "35-44": 0.22
+    "45-54": 0.18
+    "55-64": 0.12
+    "65+": 0.08
+  income_band:
+    low: 0.30
+    middle: 0.45
+    high: 0.25
+  price_sensitivity:      # 1 = 不在意价格，5 = 非常在意
+    1: 0.10
+    2: 0.20
+    3: 0.30
+    4: 0.25
+    5: 0.15
+  purchase_for:
+    self: 0.70
+    gift: 0.20
+    family: 0.10
+  shopping_intent:        # 搜索时的购买意愿
+    ready_to_buy: 0.30
+    comparing: 0.45
+    browsing: 0.25
+
+# 顾虑分类表：模拟输出的 topic 必须从这里选，代码按它统计
+concern_topics:
+  price: 价格 / 性价比
+  brand_trust: 对品牌不熟悉、不信任
+  rating_reviews: 评分或评价数量不够、差评
+  quality_durability: 做工、耐用性
+  quality_leak: 漏水、密封
+  performance: 性能（功率、效果）
+  battery: 续航、充电
+  cleaning: 清洗、维护
+  size_portability: 尺寸、重量、便携性
+  safety_materials: 安全、材质（如是否含 BPA）
+  listing_clarity: 页面信息不清楚、缺少关键信息
+  images: 图片不足、看不出实际效果
+  shipping_speed: 配送速度
+  returns_warranty: 退货、保修
+  seller_trust: 卖家信誉、是否亚马逊配送
+  alternatives: 有更合适的替代品
+  not_needed: 其实不需要
+  other: 其他（在 detail 里写清楚）

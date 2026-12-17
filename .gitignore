@@ -1,0 +1,26 @@
+# 密钥与本地配置 —— 绝不提交
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 运行产物（示例报告放在 docs/examples/ 下单独提交）
+outputs/
+*.log
+*.sqlite
+*.db
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
