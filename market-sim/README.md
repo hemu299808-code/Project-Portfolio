@@ -23,6 +23,25 @@
 | [docs/DEVIN_TASKS.md](docs/DEVIN_TASKS.md) | 可直接粘贴给 Devin 的任务指令 | 仓库主人 |
 | [prompts/](prompts/) | 系统运行时用到的大模型提示词 | 开发 / 调优 |
 
+## 本地开发（M0）
+
+```powershell
+# 在 market-sim/ 目录下；先确认 python --version 是 3.11.x（仓库规则要求 Python 3.11）
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+copy .env.example .env   # 然后填入你实际使用的模型密钥
+python scripts/hello_llm.py
+```
+
+质量检查：
+
+```powershell
+ruff check .
+ruff format --check .
+pytest
+```
+
 ## 核心设计（30 秒版）
 
 - **外层是智能体，内层是流水线。** 外层智能体负责听懂老板的一句话、查商品资料、启动模拟、把报告发回飞书；内层模拟引擎按固定步骤运行（生成人设 → 逐个模拟浏览 → 汇总），保证结果稳定、可统计、可对比。

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "market-sim"
+version = "0.1.0"
+description = "跨境电商上线前用户决策模拟"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "openai==1.109.1",
+    "python-dotenv==1.1.1",
+    "PyYAML==6.0.2",
+    "pydantic==2.11.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.2",
+    "ruff==0.14.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["market_sim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

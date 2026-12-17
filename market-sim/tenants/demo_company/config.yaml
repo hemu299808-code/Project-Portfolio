@@ -14,31 +14,54 @@ llm:
   agent: strong
 
 # 模型档案：只写「用哪个厂商 + 哪个模型」，密钥从环境变量读取。
-# ⚠️ 模型名会更新，实现时请以厂商官方文档的当前列表为准（见 AGENTS.md）。
+# 2026-12-17 已按官方文档核对：
+# - 百炼 qwen-plus 仍在售（当前等价于 qwen-plus-2025-12-01），适合低成本模拟
+# - 百炼 qwen4-max 是当前 Qwen-Max 系列模型，适合分析和智能体
 llm_profiles:
   fast:
     provider: dashscope        # 阿里云百炼
-    model: qwen-plus           # 待核对
+    model: qwen-plus
   strong:
     provider: dashscope
-    model: qwen-max            # 待核对；也可以换成百炼上的 DeepSeek 模型
+    model: qwen4-max
 
-# 厂商连接信息：base_url 待核对，api_key 只写环境变量名
+# 厂商连接信息：api_key 只写环境变量名，不写密钥本身。
+# default_model 用于 .env 只切换 LLM_PROVIDER、没有同时填写 LLM_MODEL 的情况。
 providers:
   dashscope:
+    # 官方文档：中国（北京）共享 DashScope 域名；生产环境也可改用 workspace 专属域名
     base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
     api_key_env: DASHSCOPE_API_KEY
+    default_model: qwen-plus
   deepseek:
+    # 官方文档：OpenAI 兼容格式 base_url
     base_url: https://api.deepseek.com
     api_key_env: DEEPSEEK_API_KEY
+    default_model: deepseek-flash
   minimax:
-    base_url: "<待核对>"
+    # 官方文档：OpenAI SDK base_url（中国站）；国际站为 https://api.minimax.io/v1
+    base_url: https://api.minimax.cn/v1
     api_key_env: MINIMAX_API_KEY
+    default_model: MiniMax-M3.1-Flash
+  siliconflow:
+    # 官方文档：OpenAI 兼容 base_url；免费模型需完成实名认证
+    base_url: https://api.siliconflow.cn/v1
+    api_key_env: SILICONFLOW_API_KEY
+    default_model: Qwen/Qwen3-8B
+  bigmodel:
+    # 官方文档：OpenAI Chat Completions base_url；glm-4.7-flash 当前为免费模型
+    base_url: https://open.bigmodel.cn/api/paas/v4
+    api_key_env: ZAI_API_KEY
+    default_model: glm-4.7-flash
 
-# 费用估算单价（元 / 百万 token），按厂商官网当前价格填写
+# 费用估算单价（元 / 百万 token）。
+# 注意：qwen-plus 按输入长度分档、输出价格也受思考模式影响；DeepSeek/MiniMax 官方按美元计价且分缓存/时段。
+# M0 只记录 token；M4 实现正式成本统计时，需要把这些分档规则补完整，不能用一个数字粗算。
 pricing_cny_per_million_tokens:
-  qwen-plus: {input: null, output: null}   # 待填写
-  qwen-max: {input: null, output: null}    # 待填写
+  qwen-plus: {input: null, output: null}
+  qwen4-max: {input: 10, output: 30}
+  Qwen/Qwen3-8B: {input: 0, output: 0}  # 硅基流动免费模型；以平台实时价格页为准
+  glm-4.7-flash: {input: 0, output: 0}  # 智谱免费模型；以平台实时价格页为准
 
 simulation:
   default_personas: 20
