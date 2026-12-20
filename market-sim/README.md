@@ -25,6 +25,7 @@
 | [docs/B1_PLAN.md](docs/B1_PLAN.md) | 知识库阶段计划：目标、分工、开发顺序、完成标准 | 开发 |
 | [docs/B1_SPEC.md](docs/B1_SPEC.md) | 知识库规格：数据结构、加载函数、报错规则、安全 | 开发 |
 | [docs/B1_TEST_STANDARD.md](docs/B1_TEST_STANDARD.md) | 知识库测试标准：锁定文件、54 条验收测试、通过标准 | 开发 / 验收 |
+| [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |
 | [docs/TECH_STACK.md](docs/TECH_STACK.md) | 技术栈、三套环境、部署在哪里、决策记录 | 开发 |
@@ -51,6 +52,16 @@ ruff check .
 ruff format --check .
 pytest
 ```
+
+## 知识库（B1）
+
+租户配置、商品资料和平台规则都放在 `tenants/`、`platforms/` 里。接入新公司前先读 [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md)，然后运行：
+
+```powershell
+python -m market_sim check --tenant demo_company
+```
+
+检查通过时会列出租户、平台和商品，并输出「全部通过校验」；配置写错时会用中文指出具体文件和字段。
 
 ## 核心设计（30 秒版）
 
