@@ -1,8 +1,9 @@
 name: CI
-on:
+'on':
   pull_request:
   push:
     branches: [main]
+
 jobs:
   python:
     runs-on: ubuntu-latest
@@ -14,6 +15,46 @@ jobs:
         working-directory: market-sim
       - run: ruff check . && ruff format --check . && pytest
         working-directory: market-sim
+
+  locked-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: 检查锁定文件没有被改动
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "push 事件没有 PR 基准，跳过锁定文件对比。"
+            exit 0
+          fi
+          base_ref="${{ github.base_ref }}"
+          git fetch origin "$base_ref":refs/remotes/origin/"$base_ref"
+          locked_paths=(
+            ".github/workflows/ci.yml"
+            "market-sim/tools/gen_fixture.py"
+            "market-sim/web/src/mock"
+            "market-sim/web/src/test/acceptance"
+            "market-sim/web/e2e"
+            "market-sim/web/playwright.config.ts"
+          )
+          existing_paths=()
+          for path in "${locked_paths[@]}"; do
+            if git cat-file -e "origin/$base_ref:$path" 2>/dev/null; then
+              existing_paths+=("$path")
+            else
+              echo "提示：$path 在 $base_ref 中还不存在，本次作为新增基线处理。"
+            fi
+          done
+          changed=$(git diff --name-only "origin/$base_ref"...HEAD -- "${existing_paths[@]}")
+          if [ -n "$changed" ]; then
+            echo "以下锁定文件被改动，请恢复原样："
+            echo "$changed"
+            exit 1
+          fi
+          echo "锁定文件未被改动。"
+
   frontend:
     runs-on: ubuntu-latest
     steps:
@@ -26,4 +67,8 @@ jobs:
       - run: npm ci
         working-directory: market-sim/web
       - run: npm run lint && npm test && npm run build
+        working-directory: market-sim/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: market-sim/web
+      - run: npx playwright test
         working-directory: market-sim/web

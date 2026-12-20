@@ -74,4 +74,21 @@ npm ci
 npm run dev
 ```
 
-浏览器打开终端里显示的地址（通常是 `http://localhost:5173`）。当前 4 个页面都使用假数据，不会调用后端或大模型。常用检查：`npm run lint`、`npm test`、`npm run build`。
+浏览器打开终端里显示的地址（通常是 `http://localhost:5173`）。当前 4 个页面和 404 状态都使用假数据，不会调用后端或大模型。
+
+常用检查：
+
+```powershell
+npm run lint       # ESLint
+npm test           # Vitest：数据一致性和工具函数验收
+npm run build      # TypeScript + 生产构建
+npx playwright install chromium
+npx playwright test  # 端到端验收；会自动启动开发服务器并生成截图
+```
+
+本机已经安装 Chrome、但无法下载 Playwright 浏览器时，可以运行：
+
+```powershell
+$env:PW_CHANNEL='chrome'
+npx playwright test
+```
