@@ -11,9 +11,9 @@
 
 ## 工作流程
 
-1. 每个里程碑开一个分支：`m<编号>-<简短英文名>`，比如 `m2-persona-generator`。
+1. 每个阶段开一个分支：`<阶段编号小写>-<简短英文名>`，比如 `f2-frontend`、`b1-knowledge-base`。
 2. 一个里程碑对应一个 PR，目标分支是 `main`。**不要自己合并**，等仓库主人审核。
-3. 按 `market-sim/docs/ROADMAP.md` 的顺序做。上一个 PR 没合并之前，可以在它的基础上继续开下一个分支，PR 描述里写明依赖关系。
+3. 按 `market-sim/docs/ROADMAP.md` 的顺序做（先前端，再知识库、数据库、后端，最后接 API）。上一个 PR 没合并之前，可以在它的基础上继续开下一个分支，PR 描述里写明依赖关系。
 4. 每个 PR 都必须满足该里程碑列出的**验收标准**，并在描述里逐条说明怎么验证的。
 
 ## 硬性规则
@@ -25,6 +25,8 @@
 - **模型名称和接口地址以官方文档为准。** 文档里写的模型名可能已经过时，实现前先去官方文档核对，并且**只写在配置文件里**，代码里不写死。
 - **代码里不写死任何公司信息**，全部从 `tenants/<租户id>/` 读取（这是多租户复用的前提）。
 - Python 3.11；依赖写在 `pyproject.toml`；格式化用 `ruff format`，检查用 `ruff check`；测试用 `pytest`。
+- 前端在 `market-sim/web/`：React + TypeScript + Vite，npm 管理依赖并提交 `package-lock.json`；检查用 `npm run lint`，测试用 Vitest。不引入 UI 组件库和 Tailwind，样式用普通 CSS + CSS 变量（见 `market-sim/docs/FRONTEND_SPEC.md`）。
+- 前端页面只通过 `src/api.ts` 取数据；`src/types.ts` 是前后端的数据合同，后端必须按它返回。
 
 ## PR 描述模板
 

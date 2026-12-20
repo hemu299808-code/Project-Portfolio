@@ -18,8 +18,11 @@
 |---|---|---|
 | [docs/PRD.md](docs/PRD.md) | 产品需求：解决什么问题、给谁用、做什么不做什么 | 所有人先读 |
 | [docs/PROTOTYPE.md](docs/PROTOTYPE.md) | 产品原型：飞书交互流程 + 报告长什么样 | 产品视角 |
+| [docs/design/](docs/design/README.md) | **前端设计稿（已定稿）**：发起模拟、总览、买家、报告、飞书卡片 | 产品 / 开发 |
+| [docs/FRONTEND_SPEC.md](docs/FRONTEND_SPEC.md) | 前端规格：页面、路由、数据格式、验收标准 | 开发 |
+| [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | 里程碑与验收标准（每个里程碑 = 一个 PR） | 开发 |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | 阶段与验收标准：先前端 → 知识库 → 数据库 → 后端 → API（每个阶段 = 一个 PR） | 开发 |
 | [docs/DEVIN_TASKS.md](docs/DEVIN_TASKS.md) | 可直接粘贴给 Devin 的任务指令 | 仓库主人 |
 | [prompts/](prompts/) | 系统运行时用到的大模型提示词 | 开发 / 调优 |
 

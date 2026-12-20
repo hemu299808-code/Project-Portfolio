@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模拟买家</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#1F4AA8}a:hover{color:#163A86}
+.ni{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;box-sizing:border-box;border-radius:8px;color:#3A3F4B;text-decoration:none;font-size:14px}
+.ni:hover{background:#F1F1EC;color:#16181D}
+.ni.on{background:#EAF0FC;color:#1F4AA8;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;box-sizing:border-box;border:1px solid #D9D9D3;background:#FFFFFF;color:#16181D;cursor:pointer;font-family:inherit}
+.btn.pri{background:#16181D;border-color:#16181D;color:#FFFFFF}
+.btn.pri:hover{background:#2C2F36;color:#FFFFFF}
+.row{width:100%;text-align:left;font-family:inherit;color:#16181D;cursor:pointer}
+.row:hover{border-color:#B9C6E6 !important}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, 'Noto Sans SC', system-ui, sans-serif; color: #16181D; background: #F6F6F3">
+<nav aria-label="主导航" style="flex: 1 0 232px; box-sizing: border-box; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #E4E4DF; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #16181D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">M</div>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">market-sim</span><span style="font-size: 12px; color: #5B6070">演示公司 · 产品与运营</span></div>
+</div>
+<a class="btn pri" href="NewRun.dc.html" style="justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>发起模拟</a>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; color: #5B6070; padding: 0 12px 6px">本次模拟</div>
+<a class="ni" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>总览</a>
+<a class="ni on" href="Buyers.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><circle cx="17.5" cy="9" r="2.5"></circle><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"></path></svg>模拟买家<span style="margin-left: auto; font-size: 12px">20</span></a>
+<a class="ni" href="Report.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7M9 8h4"></path></svg>建议报告</a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 56px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #5B6070"><span>PulpPal 便携榨汁杯</span><span aria-hidden="true">/</span><span>运行 #3</span><span style="margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #FFF1E6; color: #9A3412; font-size: 12px; font-weight: 600">示例数据</span></div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.3">模拟买家</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6070; line-height: 1.6">点开任意一位，看 TA 每一步看到了什么、想了什么、为什么离开。年龄、收入、价格敏感度由代码按比例抽样，细节由模型补全。</p>
+</header>
+
+<div role="group" aria-label="按结果筛选" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 14px; cursor: pointer; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.color}}; font-weight: 500">{{f.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="8">
+<button type="button" class="row" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid {{p.border}}; background: {{p.bg}}">
+<span style="width: 36px; height: 36px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{p.avBg}}; color: {{p.avColor}}">{{p.ini}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+<span style="font-size: 14px; font-weight: 600">{{p.name}} · {{p.age}} 岁</span>
+<span style="font-size: 12px; color: #5B6070">{{p.city}} · 价格敏感 {{p.sens}}/5 · {{p.purpose}}</span>
+</span>
+<span style="flex: none; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{p.chipBg}}; color: {{p.chipColor}}">{{p.outcome}}</span>
+</button>
+</sc-for>
+<p style="margin: 4px 0 0; font-size: 13px; color: #5B6070">示意稿只展示 8 位，正式版会列出全部 20 位。</p>
+</div>
+
+<article aria-label="买家详情" style="flex: 999 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; background: {{sel.avBg}}; color: {{sel.avColor}}">{{sel.ini}}</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 20px">{{sel.name}}</h2><span style="font-size: 13px; color: #5B6070">{{sel.age}} 岁 · {{sel.city}}</span></div>
+</div>
+<span style="padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{sel.chipBg}}; color: {{sel.chipColor}}">{{sel.outcome}}</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
+<div style="background: #F6F6F3; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6070">年收入</span><b style="font-size: 14px">{{sel.income}}</b></div>
+<div style="background: #F6F6F3; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6070">价格敏感度</span><b style="font-size: 14px">{{sel.sens}} / 5</b></div>
+<div style="background: #F6F6F3; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6070">买来做什么</span><b style="font-size: 14px">{{sel.purpose}}</b></div>
+<div style="background: #F6F6F3; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6070">购物习惯</span><b style="font-size: 14px">{{sel.habit}}</b></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #5B6070">最后的购买意愿</span><b>{{sel.intent}} / 100</b></div>
+<div style="height: 8px; border-radius: 4px; background: #F1F1EC"><div style="height: 100%; border-radius: 4px; background: #2B59C3; width: {{sel.intentW}}"></div></div>
+</div>
+
+<div style="display: flex; flex-direction: column">
+<h3 style="margin: 0 0 14px; font-size: 16px">浏览路径</h3>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; flex: none; width: 28px">
+<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{s.dotBg}}; color: {{s.dotColor}}">{{s.n}}</span>
+<span style="flex: 1; width: 2px; min-height: 16px; background: #E4E4DF"></span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: 20px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px">
+<b style="font-size: 15px; color: {{s.titleColor}}">{{s.name}}</b>
+<sc-if value="{{s.go}}" hint-placeholder-val="{{true}}"><span style="padding: 2px 8px; border-radius: 999px; background: #EAF0FC; color: #1F4AA8; font-size: 12px; font-weight: 600">继续</span></sc-if>
+<sc-if value="{{s.leave}}" hint-placeholder-val="{{false}}"><span style="padding: 2px 8px; border-radius: 999px; background: #C2410C; color: #FFFFFF; font-size: 12px; font-weight: 600">在这里离开</span></sc-if>
+<sc-if value="{{s.buy}}" hint-placeholder-val="{{false}}"><span style="padding: 2px 8px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 12px; font-weight: 600">下单</span></sc-if>
+<sc-if value="{{s.none}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #6B7080">没有走到这一步</span></sc-if>
+</div>
+<sc-if value="{{s.reached}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; font-size: 14px; line-height: 1.65; color: #2A2E37">{{s.text}}</p>
+<sc-if value="{{s.hasQuote}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #5B6070; font-style: italic">{{s.quote}}</p></sc-if>
+<sc-if value="{{s.hasConcerns}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{s.concerns}}" as="c" hint-placeholder-count="1"><span style="padding: 3px 8px; border-radius: 6px; background: #FFF1E6; color: #9A3412; font-size: 12px">顾虑：{{c}}</span></sc-for>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</article>
+</div>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', picked: 'emily' };
+  }
+  renderVals() {
+    const STAGES = ['搜索结果', '详情页', '评价区', '物流与退货', '结账'];
+    // left: 在第几步离开（0 起算），-1 表示下单
+    const all = [
+      { id: 'emily', name: 'Emily R.', ini: 'ER', age: 34, city: '奥斯汀', income: '$6–9 万', sens: 3, purpose: '自用', habit: '目标明确', intent: 38, left: 2,
+        steps: [
+          ['价格在预算内，4.2 分也还行，点进去看看。', '', []],
+          ['便携、USB-C 充电正合我意，但没写充一次电能打几杯。', '', ['续航没写清']],
+          ['连着三条说漏液，健身包里可不能出这种事。', '“I was ready to buy, but three reviews in a row mention leaking.”', ['漏液']]
+        ] },
+      { id: 'marcus', name: 'Marcus T.', ini: 'MT', age: 27, city: '芝加哥', income: '$4–6 万', sens: 2, purpose: '自用', habit: '随便逛逛', intent: 78, left: -1,
+        steps: [
+          ['颜色好看，价格能接受。', '', []],
+          ['能直接对嘴喝，通勤路上正好用。', '', []],
+          ['有人说漏液，但也有人说拧紧就没事，先不管。', '', ['漏液']],
+          ['30 天能退，不喜欢就退。', '', []],
+          ['用券后到手 $37.99，下单。', '“USB-C and I can drink straight from it. $37.99 with the coupon is fine.”', []]
+        ] },
+      { id: 'linda', name: 'Linda K.', ini: 'LK', age: 52, city: '坦帕', income: '$3–6 万', sens: 5, purpose: '送礼', habit: '货比三家', intent: 12, left: 0,
+        steps: [
+          ['差不多的东西别家卖 $25，我没理由点进去。', '“Similar ones are $25. No reason to click.”', ['比同类贵']]
+        ] },
+      { id: 'jason', name: 'Jason P.', ini: 'JP', age: 41, city: '西雅图', income: '$9 万以上', sens: 1, purpose: '自用', habit: '目标明确', intent: 55, left: 3,
+        steps: [
+          ['看起来做工不错。', '', []],
+          ['参数写得挺清楚。', '', []],
+          ['漏液那几条我会留意，整体还行。', '', ['漏液']],
+          ['带电机的东西只保修 90 天，太短了，我去买保修一年的那款。', '“90 days of warranty on a motor? I will pick the one with a year.”', ['保修只有 90 天']]
+        ] },
+      { id: 'sofia', name: 'Sofia M.', ini: 'SM', age: 23, city: '洛杉矶', income: '$3 万以下', sens: 4, purpose: '自用', habit: '货比三家', intent: 20, left: 1,
+        steps: [
+          ['图挺好看，点进去看看。', '', []],
+          ['没写续航，也看不出杯子多大，我再看看别家。', '“No battery info, no size reference. Going back.”', ['续航没写清', '看不出尺寸']]
+        ] },
+      { id: 'david', name: 'David L.', ini: 'DL', age: 38, city: '丹佛', income: '$6–9 万', sens: 2, purpose: '送礼', habit: '目标明确', intent: 70, left: -1,
+        steps: [
+          ['送给爱健身的妹妹正合适。', '', []],
+          ['有礼盒包装的图，送人拿得出手。', '', []],
+          ['差评不多，可以接受。', '', []],
+          ['30 天可退，送礼不合适也能退。', '', []],
+          ['价格合适，下单。', '“Good gift for my sister. Ordered.”', []]
+        ] },
+      { id: 'priya', name: 'Priya S.', ini: 'PS', age: 30, city: '纽约', income: '$9 万以上', sens: 2, purpose: '自用', habit: '随便逛逛', intent: 60, left: 4,
+        steps: [
+          ['看着挺精致。', '', []],
+          ['功能够用。', '', []],
+          ['漏液的评价有点担心，但不多。', '', ['漏液']],
+          ['退货政策可以。', '', []],
+          ['加上税比我想的贵，先放购物车再说。', '“With tax it is more than I expected. Saving it for later.”', ['到手价偏高']]
+        ] },
+      { id: 'tom', name: 'Tom W.', ini: 'TW', age: 45, city: '凤凰城', income: '$4–6 万', sens: 3, purpose: '自用', habit: '目标明确', intent: 30, left: 2,
+        steps: [
+          ['价格还行。', '', []],
+          ['没写续航，有点犹豫。', '', ['续航没写清']],
+          ['漏液加上电池不耐用，两个问题都有人提，算了。', '“Leaks and a weak battery. Two red flags.”', ['漏液', '电池不耐用']]
+        ] }
+    ];
+    const f = this.state.filter;
+    const shown = all.filter((p) => f === 'all' || (f === 'buy' ? p.left === -1 : p.left !== -1));
+    const style = (p) => {
+      const buy = p.left === -1;
+      return {
+        outcome: buy ? '已下单' : '离开于' + STAGES[p.left],
+        chipBg: buy ? '#16181D' : '#FFF1E6',
+        chipColor: buy ? '#FFFFFF' : '#9A3412',
+        avBg: buy ? '#EAF0FC' : '#FDE7D9',
+        avColor: buy ? '#1F4AA8' : '#9A3412'
+      };
+    };
+    const selP = shown.find((p) => p.id === this.state.picked) || shown[0] || all[0];
+    const people = shown.map((p) => {
+      const on = p.id === selP.id;
+      return { ...p, ...style(p), on, border: on ? '#2B59C3' : '#E4E4DF', bg: on ? '#F4F7FE' : '#FFFFFF',
+        pick: () => this.setState({ picked: p.id }) };
+    });
+    const sel = { ...selP, ...style(selP), intentW: selP.intent + '%' };
+    const steps = STAGES.map((name, i) => {
+      const s = selP.steps[i];
+      const reached = !!s;
+      const isLast = reached && i === selP.steps.length - 1;
+      const leave = isLast && selP.left === i;
+      const buy = isLast && selP.left === -1;
+      return {
+        n: i + 1, name, reached, none: !reached, leave, buy, go: reached && !leave && !buy,
+        text: reached ? s[0] : '', quote: reached ? s[1] : '', hasQuote: reached && !!s[1],
+        concerns: reached ? s[2] : [], hasConcerns: reached && s[2].length > 0,
+        dotBg: !reached ? '#F1F1EC' : leave ? '#C2410C' : buy ? '#16181D' : '#2B59C3',
+        dotColor: reached ? '#FFFFFF' : '#6B7080',
+        titleColor: reached ? '#16181D' : '#6B7080'
+      };
+    });
+    const mk = (key, label) => {
+      const on = f === key;
+      return { label, on, border: on ? '#16181D' : '#D9D9D3', bg: on ? '#16181D' : '#FFFFFF', color: on ? '#FFFFFF' : '#16181D',
+        pick: () => this.setState({ filter: key }) };
+    };
+    return {
+      filters: [mk('all', '全部 20 位'), mk('buy', '下单 3 位'), mk('left', '中途离开 17 位')],
+      people, sel, steps
+    };
+  }
+}
+</script>
+</body>
+</html>

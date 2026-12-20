@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>发起模拟</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#1F4AA8}a:hover{color:#163A86}
+.ni{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;box-sizing:border-box;border-radius:8px;color:#3A3F4B;text-decoration:none;font-size:14px}
+.ni:hover{background:#F1F1EC;color:#16181D}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;box-sizing:border-box;border:1px solid #D9D9D3;background:#FFFFFF;color:#16181D;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F1F1EC;color:#16181D}
+.btn.pri{background:#16181D;border-color:#16181D;color:#FFFFFF}
+.btn.pri:hover{background:#2C2F36;color:#FFFFFF}
+.btn.on{background:#EAF0FC;border-color:#2B59C3;color:#1F4AA8;font-weight:600}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, 'Noto Sans SC', system-ui, sans-serif; color: #16181D; background: #F6F6F3">
+<nav aria-label="主导航" style="flex: 1 0 232px; box-sizing: border-box; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #E4E4DF; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #16181D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">M</div>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">market-sim</span><span style="font-size: 12px; color: #5B6070">演示公司 · 产品与运营</span></div>
+</div>
+<a class="btn" href="NewRun.dc.html" aria-current="page" style="background: #EAF0FC; border-color: #2B59C3; color: #1F4AA8; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>发起模拟</a>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; color: #5B6070; padding: 0 12px 6px">最近运行</div>
+<a class="ni" href="Main.dc.html" style="flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 12px"><span style="font-weight: 600; color: #16181D">PulpPal 榨汁杯 · 运行 #3</span><span style="font-size: 12px; color: #5B6070">亚马逊美国 · 今天 14:32</span></a>
+<a class="ni" href="Report.dc.html#compare" style="flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 12px"><span>对照：改价 $29.99</span><span style="font-size: 12px; color: #5B6070">亚马逊美国 · 今天 14:40</span></a>
+<a class="ni" href="Main.dc.html" style="flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 12px"><span>硅胶折叠水杯 · 运行 #2</span><span style="font-size: 12px; color: #5B6070">亚马逊美国 · 12月18日</span></a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 48px 40px 56px">
+<div style="max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 600; color: #1F4AA8">第 1 步 · 说出你想知道什么</div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.3">这次想让虚拟买家帮你看什么？</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6070; line-height: 1.6">用一句话说就行，系统会整理成一份模拟简报，你确认后再开始。老板也可以直接在<a href="Feishu.dc.html">飞书</a>里说这句话。</p>
+</header>
+
+<div style="background: #FFFFFF; border: 1px solid #D9D9D3; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<label for="ask" style="font-size: 13px; color: #5B6070">你的问题</label>
+<textarea id="ask" rows="2" style="width: 100%; box-sizing: border-box; border: 0; resize: vertical; font-family: inherit; font-size: 18px; line-height: 1.6; color: #16181D; background: transparent; outline-offset: 4px">帮我看看 PulpPal 榨汁杯在美国亚马逊能不能卖，顺便看看降到 29.99 会不会好一点</textarea>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+<span style="font-size: 12px; color: #5B6070">示例：「这款水杯卖给美国大学生行不行？」「详情页哪里最劝退？」</span>
+<button type="button" class="btn pri" onClick="{{gen}}">生成简报</button>
+</div>
+</div>
+
+<sc-if value="{{showBrief}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="b-h" style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+<h2 id="b-h" style="margin: 0; font-size: 18px">模拟简报</h2>
+<span style="font-size: 12px; color: #5B6070">由系统根据你的问题整理，可以改</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+<div style="border: 1px solid #E4E4DF; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6070">商品</span><b style="font-size: 15px">PulpPal 便携榨汁杯</b><span style="font-size: 13px; color: #5B6070">售价 $39.99 · 来自商品库</span></div>
+<div style="border: 1px solid #E4E4DF; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6070">平台</span><b style="font-size: 15px">亚马逊美国</b><span style="font-size: 13px; color: #5B6070">搜索结果 → 详情页 → 评价区 → 物流与退货 → 结账</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 600; color: #5B6070">这次要回答的问题</div>
+<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.6"><span style="color: #1F4AA8; font-weight: 700">1</span><span>美国亚马逊上的目标买家会不会买？下单率大概多少？</span></div>
+<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.6"><span style="color: #1F4AA8; font-weight: 700">2</span><span>买家在哪一步离开，为什么？</span></div>
+<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.6"><span style="color: #1F4AA8; font-weight: 700">3</span><span>降到 $29.99 能挽回多少人？</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600; color: #5B6070">模拟多少位买家</div>
+<div role="group" aria-label="买家人数" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
+<button type="button" class="{{z.cls}}" aria-pressed="{{z.on}}" onClick="{{z.pick}}" style="min-width: 88px">{{z.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #5B6070">按年龄、收入、价格敏感度、购买目的按比例抽样（示意分布，可在平台配置里改）</span>
+</div>
+
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 10px; background: #F6F6F3; cursor: pointer">
+<input type="checkbox" checked="{{compare}}" onChange="{{toggle}}" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2B59C3">
+<span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">同时做一组对照实验</b><span style="font-size: 13px; color: #5B6070; line-height: 1.5">同一批买家，只把价格改成 $29.99，再模拟一次，看差多少</span></span>
+</label>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid #ECECE7; padding-top: 18px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6070">预计花费 / 用时</span><b style="font-size: 20px">{{cost}} · 约 {{mins}} 分钟</b></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn">修改简报</button><a class="btn pri" href="Main.dc.html">开始模拟</a></div>
+</div>
+</section>
+</sc-if>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { brief: true, n: 20, compare: true };
+  }
+  renderVals() {
+    const n = this.state.n;
+    const runs = this.state.compare ? 2 : 1;
+    // 示意估算：每位买家约 ¥0.03、约 0.3 分钟；对照实验再跑一遍
+    const cost = '¥' + (n * 0.03 * runs).toFixed(1);
+    const mins = Math.max(3, Math.round(n * 0.3 * runs));
+    const sizes = [10, 20, 50].map((v) => ({
+      label: v + ' 位' + (v === 20 ? '（推荐）' : ''), on: n === v,
+      cls: n === v ? 'btn on' : 'btn', pick: () => this.setState({ n: v })
+    }));
+    return {
+      showBrief: this.state.brief, gen: () => this.setState({ brief: true }),
+      sizes, compare: this.state.compare, toggle: () => this.setState({ compare: !this.state.compare }),
+      cost, mins
+    };
+  }
+}
+</script>
+</body>
+</html>

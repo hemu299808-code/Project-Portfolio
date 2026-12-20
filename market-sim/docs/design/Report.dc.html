@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>建议报告</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F6F3}
+a{color:#1F4AA8}a:hover{color:#163A86}
+.ni{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;box-sizing:border-box;border-radius:8px;color:#3A3F4B;text-decoration:none;font-size:14px}
+.ni:hover{background:#F1F1EC;color:#16181D}
+.ni.on{background:#EAF0FC;color:#1F4AA8;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;box-sizing:border-box;border:1px solid #D9D9D3;background:#FFFFFF;color:#16181D;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F1F1EC;color:#16181D}
+.btn.pri{background:#16181D;border-color:#16181D;color:#FFFFFF}
+.btn.pri:hover{background:#2C2F36;color:#FFFFFF}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{border-bottom:1px solid #ECECE7;padding:14px 16px;text-align:left;vertical-align:top;line-height:1.5}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, 'Noto Sans SC', system-ui, sans-serif; color: #16181D; background: #F6F6F3">
+<nav aria-label="主导航" style="flex: 1 0 232px; box-sizing: border-box; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #E4E4DF; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #16181D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">M</div>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">market-sim</span><span style="font-size: 12px; color: #5B6070">演示公司 · 产品与运营</span></div>
+</div>
+<a class="btn pri" href="NewRun.dc.html" style="justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>发起模拟</a>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; color: #5B6070; padding: 0 12px 6px">本次模拟</div>
+<a class="ni" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>总览</a>
+<a class="ni" href="Buyers.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><circle cx="17.5" cy="9" r="2.5"></circle><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"></path></svg>模拟买家<span style="margin-left: auto; font-size: 12px; color: #5B6070">20</span></a>
+<a class="ni on" href="Report.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7M9 8h4"></path></svg>建议报告</a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 56px">
+<div style="max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 420px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #5B6070"><span>PulpPal 便携榨汁杯</span><span aria-hidden="true">/</span><span>运行 #3</span><span style="margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #FFF1E6; color: #9A3412; font-size: 12px; font-weight: 600">示例数据</span></div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.3">建议报告</h1>
+<p style="margin: 0; font-size: 14px; color: #5B6070; line-height: 1.6">按优先级排好。每条建议都标出有几位买家提到、出现在哪一步，点进去能看到原话。</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="btn">导出 Markdown</button>
+<a class="btn" href="Feishu.dc.html">发送到飞书</a>
+</div>
+</header>
+
+<div role="tablist" aria-label="报告分篇" style="display: flex; gap: 4px; padding: 4px; background: #EBEBE6; border-radius: 12px; align-self: flex-start">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2">
+<button type="button" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 9px; font-family: inherit; font-size: 15px; cursor: pointer; background: {{tb.bg}}; color: {{tb.color}}; font-weight: {{tb.weight}}; box-shadow: {{tb.shadow}}">{{tb.label}}</button>
+</sc-for>
+</div>
+<p style="margin: -8px 0 0; font-size: 14px; color: #3A3F4B">{{tabNote}}</p>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{recs}}" as="r" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 14px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<span style="padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: {{r.pBg}}; color: {{r.pColor}}">{{r.p}}</span>
+<h2 style="margin: 0; font-size: 18px; line-height: 1.4; flex: 1 1 300px">{{r.title}}</h2>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #F6F6F3; color: #3A3F4B">{{r.who}}</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #F6F6F3; color: #3A3F4B">出现在：{{r.where}}</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #2A2E37">{{r.why}}</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 13px; font-weight: 600; color: #5B6070">建议怎么做</div>
+<sc-for list="{{r.todo}}" as="d" hint-placeholder-count="2">
+<div style="display: flex; gap: 10px; font-size: 14px; line-height: 1.6"><span aria-hidden="true" style="flex: none; margin-top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #2B59C3"></span><span>{{d}}</span></div>
+</sc-for>
+</div>
+<div style="border-top: 1px solid #ECECE7; padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+<span style="font-size: 14px; color: #3A3F4B">“{{r.quote}}”</span>
+<a href="Buyers.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap">看这些买家 →</a>
+</div>
+</article>
+</sc-for>
+</div>
+
+<section id="compare" aria-labelledby="cmp-h" style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; font-weight: 600; color: #1F4AA8">对照实验</div>
+<h2 id="cmp-h" style="margin: 0; font-size: 18px">如果把价格降到 $29.99 会怎样？</h2>
+<p style="margin: 0; font-size: 13px; color: #5B6070; line-height: 1.6">同一批 20 位买家，只改价格这一个条件，重新模拟一次</p>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 600px">
+<thead><tr>
+<th scope="col" style="width: 34%; font-size: 13px; color: #5B6070; font-weight: 500">指标</th>
+<th scope="col" style="width: 22%; font-size: 13px; color: #5B6070; font-weight: 500">原方案 $39.99</th>
+<th scope="col" style="width: 22%; font-size: 13px; color: #5B6070; font-weight: 500">降价 $29.99</th>
+<th scope="col" style="width: 22%; font-size: 13px; color: #5B6070; font-weight: 500">变化</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">模拟下单率</th><td>15%（3 位）</td><td>30%（6 位）</td><td style="color: #1F4AA8; font-weight: 600">多 3 位</td></tr>
+<tr><th scope="row" style="font-weight: 600">价格敏感人群下单</th><td>0 / 8</td><td>3 / 8</td><td style="color: #1F4AA8; font-weight: 600">多 3 位</td></tr>
+<tr><th scope="row" style="font-weight: 600">在搜索结果页离开</th><td>4 位</td><td>1 位</td><td style="color: #1F4AA8; font-weight: 600">少 3 位</td></tr>
+<tr><th scope="row" style="font-weight: 600">提到漏液</th><td>9 位</td><td>9 位</td><td style="color: #C2410C; font-weight: 600">没变</td></tr>
+<tr><th scope="row" style="font-weight: 600">平均购买意愿</th><td>42</td><td>55</td><td style="color: #1F4AA8; font-weight: 600">高 13</td></tr>
+</tbody>
+</table>
+</div>
+<div style="background: #F4F7FE; border-radius: 10px; padding: 14px 16px; font-size: 15px; line-height: 1.7">降价把价格敏感的买家拉了回来，但担心漏液的一位都没少。<b>降价治不了漏液</b>，建议先修漏液，再决定要不要降价。</div>
+</section>
+
+<section aria-labelledby="m-h" style="display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 0">
+<h2 id="m-h" style="margin: 0; font-size: 16px">方法与局限</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; font-size: 14px; line-height: 1.65; color: #3A3F4B">
+<p style="margin: 0"><b style="color: #16181D">怎么做的：</b>代码按比例抽出 20 位买家的年龄、收入、价格敏感度，模型补全细节；每位买家按亚马逊的浏览顺序走 5 步，每步只看到这一步的信息。</p>
+<p style="margin: 0"><b style="color: #16181D">数字从哪来：</b>下单率、流失人数、提到人数都由代码统计；文字结论由模型根据这些数字撰写。</p>
+<p style="margin: 0"><b style="color: #16181D">局限：</b>20 位样本很小，AI 买家可能比真人更好说话。适合发现问题、排出改进优先级，不能当作销量预测。</p>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'product' };
+  }
+  renderVals() {
+    const P1 = { pBg: '#C2410C', pColor: '#FFFFFF' };
+    const P2 = { pBg: '#FDE7D9', pColor: '#9A3412' };
+    const P3 = { pBg: '#F1F1EC', pColor: '#3A3F4B' };
+    const product = [
+      { p: '先做', ...P1, title: '解决漏液，并让买家看到你解决了', who: '9 / 20 位提到', where: '评价区',
+        why: '漏液是流失最大的原因：进入评价区的 11 位里走了 5 位，其中 4 位明确说是因为漏液。对照实验里降价也没让这部分人回来。',
+        todo: ['排查密封圈和杯盖螺纹，确认漏液是不是批次问题', '改进后拍一段「装满倒置 24 小时不漏」的测试视频，放到详情页'],
+        quote: '连着三条说漏液，健身包里可不能出这种事。' },
+      { p: '其次', ...P2, title: '确认电池续航够用，并给出实测数字', who: '7 / 20 位提到', where: '详情页',
+        why: '买家想知道「充一次电能打几杯」，页面上没有答案，有 3 位因此直接离开。',
+        todo: ['实测满电能打多少杯（冰块、冻水果各测一次）', '如果低于 10 杯，评估换更大容量的电池'],
+        quote: '充一次电能打几杯？页面上找不到。' },
+      { p: '可考虑', ...P3, title: '把保修从 90 天延长到 1 年', who: '5 / 20 位提到', where: '物流与退货',
+        why: '对带电机的小家电，买家把保修长短当作质量信号。走到这一步的 6 位里有 2 位因为保修太短离开。',
+        todo: ['先算延长保修的预期返修成本，再决定'],
+        quote: '带电机的东西只保修 90 天，太短了。' }
+    ];
+    const ops = [
+      { p: '先做', ...P1, title: '详情页第一屏直接回答「漏不漏、能用多久」', who: '12 / 20 位提到其一', where: '详情页、评价区',
+        why: '漏液和续航是两大顾虑，但现在的五点描述和主图都没正面回答。',
+        todo: ['主图第 2 张放防漏测试，第 3 张放续航数字', '五点描述第一条写防漏设计'],
+        quote: '没写续航，也看不出杯子多大，我再看看别家。' },
+      { p: '其次', ...P2, title: '逐条回复漏液差评，说明改进批次', who: '9 / 20 位提到', where: '评价区',
+        why: '买家看到差评下面有商家认真回复，顾虑会小很多。现在 3 条漏液差评都没有回复。',
+        todo: ['产品改进后，在每条漏液差评下说明原因和改进批次', '附上售后联系方式'],
+        quote: '有人说漏液，但也有人说拧紧就没事。' },
+      { p: '可考虑', ...P3, title: '先别直接降价，用优惠券测试价格', who: '6 / 20 位提到价格', where: '搜索结果',
+        why: '对照实验显示降到 $29.99 能多 3 单，但漏液问题不会因此消失。先修好漏液，再用限时优惠券测试价格，比直接降价更灵活。',
+        todo: ['漏液改进上线后，再跑一次对照实验', '用限时券代替直接改价，方便随时撤回'],
+        quote: '差不多的东西别家卖 $25，我没理由点进去。' }
+    ];
+    const t = this.state.tab;
+    const mk = (key, label) => {
+      const on = t === key;
+      return { label, on, bg: on ? '#FFFFFF' : 'transparent', color: on ? '#16181D' : '#3A3F4B', weight: on ? '600' : '500',
+        shadow: on ? '0 1px 2px rgba(22,24,29,0.12)' : 'none', pick: () => this.setState({ tab: key }) };
+    };
+    return {
+      tabs: [mk('product', '产品篇 · 给产品'), mk('ops', '运营篇 · 给运营')],
+      tabNote: t === 'product' ? '产品本身要改什么：功能、质量、规格、保修。' : '页面和运营要改什么：主图、文案、差评回复、价格策略。',
+      recs: t === 'product' ? product : ops
+    };
+  }
+}
+</script>
+</body>
+</html>
