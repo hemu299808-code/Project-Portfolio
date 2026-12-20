@@ -2,6 +2,7 @@
   "run_id": "pulppal-3",
   "is_sample_data": true,
   "question": "这款榨汁杯在美国亚马逊能卖吗？",
+  "run_label": "运行 #3",
   "product": {
     "id": "pulppal-juicer",
     "name": "PulpPal 便携榨汁杯",
@@ -11,14 +12,15 @@
     "id": "amazon_us",
     "label": "亚马逊美国"
   },
-  "created_at": "2026-12-20T14:03:00+08:00",
+  "created_at": "2026-12-20T14:32:00+08:00",
   "duration_min": 6,
   "usage": {
-    "total_tokens": 48213,
-    "cost_cny": 0.42,
-    "model_label": "Qwen/Qwen3-8B"
+    "total_tokens": 41200,
+    "cost_cny": 0.6,
+    "model_label": "千问"
   },
-  "conclusion": "这款榨汁杯有明确需求，但现在的 listing 没有消除续航和漏液顾虑；优先补齐信息并处理差评，再考虑扩大投放。",
+  "conclusion": "有需求，但评价区的「漏液」差评挡住了将近一半看到它的人。先解决漏液，再考虑降价：对照实验显示，降价能拉回价格敏感的买家，却一个也拉不回担心漏液的人。",
+  "conclusion_emphasis": "先解决漏液，再考虑降价",
   "stages": [
     {
       "id": "search_card",
@@ -43,20 +45,20 @@
   ],
   "n_personas": 20,
   "purchased": 3,
-  "avg_purchase_intent": 39,
-  "avg_intent_of_buyers": 77,
+  "avg_purchase_intent": 42,
+  "avg_intent_of_buyers": 72,
   "funnel": [
     {
       "stage": "search_card",
       "entered": 20,
       "left": 4,
-      "top_reason": "价格高于同类"
+      "top_reason": "价格比同类贵"
     },
     {
       "stage": "detail_page",
       "entered": 16,
       "left": 5,
-      "top_reason": "续航和尺寸信息不清"
+      "top_reason": "续航没写清"
     },
     {
       "stage": "reviews",
@@ -68,116 +70,111 @@
       "stage": "shipping_returns",
       "entered": 6,
       "left": 2,
-      "top_reason": "保修太短"
+      "top_reason": "保修只有 90 天"
     },
     {
       "stage": "checkout",
       "entered": 4,
       "left": 1,
-      "top_reason": "到手价偏高"
+      "top_reason": "加税后比预期贵"
     }
   ],
   "segments": [
     {
-      "dimension_label": "价格敏感度",
+      "dimension_label": "按价格敏感度",
       "groups": [
         {
-          "label": "3 分",
-          "bought": 0,
-          "total": 6
-        },
-        {
-          "label": "1–2 分",
+          "label": "不敏感（1–3 分）",
           "bought": 3,
-          "total": 7
+          "total": 12
         },
         {
-          "label": "4–5 分",
+          "label": "敏感（4–5 分）",
           "bought": 0,
-          "total": 7
+          "total": 8
         }
       ],
-      "note": "价格敏感度越高，下单越少。"
+      "note": "价格敏感的 8 位一个都没买，多数在搜索结果页就走了。"
     },
     {
-      "dimension_label": "购买用途",
+      "dimension_label": "按购买目的",
       "groups": [
         {
           "label": "自用",
           "bought": 2,
-          "total": 14
+          "total": 13
         },
         {
           "label": "送礼",
           "bought": 1,
-          "total": 6
-        }
-      ],
-      "note": "自用买家更看重续航，送礼买家更在意包装和退货。"
-    },
-    {
-      "dimension_label": "购物习惯",
-      "groups": [
-        {
-          "label": "目标明确",
-          "bought": 2,
-          "total": 8
-        },
-        {
-          "label": "随便逛逛",
-          "bought": 1,
-          "total": 5
-        },
-        {
-          "label": "货比三家",
-          "bought": 0,
           "total": 7
         }
       ],
-      "note": "目标明确的人更愿意下单，货比三家的人更容易在价格和评价处离开。"
+      "note": "自用和送礼差别不大。"
+    },
+    {
+      "dimension_label": "按年龄",
+      "groups": [
+        {
+          "label": "18–34 岁",
+          "bought": 2,
+          "total": 9
+        },
+        {
+          "label": "35 岁以上",
+          "bought": 1,
+          "total": 11
+        }
+      ],
+      "note": "年轻买家更愿意买，但人数少，只作参考。"
     }
   ],
   "concerns": [
     {
-      "topic": "leak",
+      "topic": "quality_leak",
       "label": "漏液",
-      "mentions": 7,
+      "mentions": 9,
       "main_stage": "reviews",
       "severity": 3,
-      "quote_zh": "“健身包里可不能出这种事。”"
+      "quote_zh": "连着三条说漏液，健身包里可不能出这种事。"
     },
     {
-      "topic": "battery",
+      "topic": "battery_info",
       "label": "续航没写清",
-      "mentions": 6,
+      "mentions": 7,
       "main_stage": "detail_page",
-      "severity": 3,
-      "quote_zh": "“没写充一次电能打几杯。”"
+      "severity": 2,
+      "quote_zh": "充一次电能打几杯？页面上找不到。"
     },
     {
-      "topic": "price",
+      "topic": "price_high",
       "label": "比同类贵",
-      "mentions": 5,
+      "mentions": 6,
       "main_stage": "search_card",
       "severity": 2,
-      "quote_zh": "“差不多的东西别家卖 $25。”"
+      "quote_zh": "差不多的东西别家卖 $25，我没理由点进去。"
     },
     {
-      "topic": "warranty",
+      "topic": "warranty_short",
       "label": "保修只有 90 天",
-      "mentions": 3,
+      "mentions": 5,
       "main_stage": "shipping_returns",
       "severity": 2,
-      "quote_zh": "“带电机的东西只保修 90 天，太短了。”"
+      "quote_zh": "带电机的东西只保修 90 天，太短了。"
     },
     {
-      "topic": "size",
-      "label": "看不出尺寸",
-      "mentions": 3,
-      "main_stage": "detail_page",
+      "topic": "store_new",
+      "label": "店铺太新",
+      "mentions": 4,
+      "main_stage": "shipping_returns",
       "severity": 1,
-      "quote_zh": "“看不出杯子到底多大。”"
+      "quote_zh": "店才开了 8 个月，坏了找谁？"
     }
+  ],
+  "featured_quote_ids": [
+    "P01",
+    "P02",
+    "P03"
   ],
   "personas": [
     {
@@ -196,24 +193,26 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "价格在预算内，4.2 分也还行，点进去看看。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
-          "concerns": []
+          "reasoning_zh": "便携、USB-C 充电正合我意，但没写充一次电能打几杯。",
+          "concerns": [
+            "续航没写清"
+          ]
         },
         {
           "stage": "reviews",
           "decision": "leave",
-          "reasoning_zh": "连着几条评价说漏液，健身包里可不能出这种事。",
+          "reasoning_zh": "连着三条说漏液，健身包里可不能出这种事。",
           "concerns": [
             "漏液"
           ],
-          "quote_en": "“I was ready to buy, but reviews keep mentioning leaking.”",
-          "quote_zh": "我本来准备买，但评价一直提到漏液。"
+          "quote_zh": "本来挺想买的，但连着三条说漏液，健身包里可不能出这种事。",
+          "quote_en": "I was ready to buy, but three reviews in a row mention leaking."
         }
       ]
     },
@@ -233,34 +232,38 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "颜色好看，价格能接受。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "能直接对嘴喝，通勤路上正好用。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "continue",
-          "reasoning_zh": "差评数量不算多，但可以接受。",
-          "concerns": []
+          "reasoning_zh": "有人说漏液，但也有人说拧紧就没事，先不管。",
+          "concerns": [
+            "漏液"
+          ]
         },
         {
           "stage": "shipping_returns",
           "decision": "continue",
-          "reasoning_zh": "30 天可退，风险还能接受。",
-          "concerns": []
+          "reasoning_zh": "店才开 8 个月有点新，但 30 天能退，不喜欢就退。",
+          "concerns": [
+            "店铺太新"
+          ]
         },
         {
           "stage": "checkout",
           "decision": "continue",
-          "reasoning_zh": "价格合适，下单。",
+          "reasoning_zh": "用券后到手 $37.99，下单。",
           "concerns": [],
-          "quote_en": "“USB-C and I can drink straight from it. Ordered.”",
-          "quote_zh": "USB-C 充电，还能直接喝。我下单了。"
+          "quote_zh": "USB-C 充电，能直接对嘴喝，用券后 $37.99 可以接受。",
+          "quote_en": "USB-C and I can drink straight from it. $37.99 with the coupon is fine."
         }
       ]
     },
@@ -284,8 +287,8 @@
           "concerns": [
             "比同类贵"
           ],
-          "quote_en": "“Similar ones are $25. No reason to click.”",
-          "quote_zh": "差不多的产品卖 25 美元，我没有理由点进去。"
+          "quote_zh": "差不多的东西别家卖 $25，我没理由点进去。",
+          "quote_en": "Similar ones are $25. No reason to click."
         }
       ]
     },
@@ -305,30 +308,32 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "看起来做工不错。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "参数写得挺清楚。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "continue",
-          "reasoning_zh": "差评数量不算多，但可以接受。",
-          "concerns": []
+          "reasoning_zh": "漏液那几条我会留意，整体还行。",
+          "concerns": [
+            "漏液"
+          ]
         },
         {
           "stage": "shipping_returns",
           "decision": "leave",
-          "reasoning_zh": "带电机的东西只保修 90 天，我去买保修一年的那款。",
+          "reasoning_zh": "带电机的东西只保修 90 天，太短了，我去买保修一年的那款。",
           "concerns": [
             "保修只有 90 天"
           ],
-          "quote_en": "“90 days of warranty on a motor? I will pick the one with a year.”",
-          "quote_zh": "电机只保修 90 天？我会选保修一年的。"
+          "quote_zh": "带电机的东西只保修 90 天，太短了。",
+          "quote_en": "90 days of warranty on a motor? I will pick the one with a year."
         }
       ]
     },
@@ -348,7 +353,7 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "图挺好看，点进去看看。",
           "concerns": []
         },
         {
@@ -356,10 +361,11 @@
           "decision": "leave",
           "reasoning_zh": "没写续航，也看不出杯子多大，我再看看别家。",
           "concerns": [
-            "续航没写清"
+            "续航没写清",
+            "看不出尺寸"
           ],
-          "quote_en": "“No battery info, no size reference. Going back.”",
-          "quote_zh": "没有电池信息，也看不出尺寸。我返回继续看别家。"
+          "quote_zh": "没写续航，也看不出杯子多大，我再看看别家。",
+          "quote_en": "No battery info, no size reference. Going back."
         }
       ]
     },
@@ -379,34 +385,36 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "送给爱健身的妹妹正合适。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "有礼盒包装的图，送人拿得出手。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "continue",
-          "reasoning_zh": "差评数量不算多，但可以接受。",
+          "reasoning_zh": "差评不多，可以接受。",
           "concerns": []
         },
         {
           "stage": "shipping_returns",
           "decision": "continue",
-          "reasoning_zh": "30 天可退，风险还能接受。",
-          "concerns": []
+          "reasoning_zh": "保修短了点，但 30 天可退，送礼不合适也能退。",
+          "concerns": [
+            "保修只有 90 天"
+          ]
         },
         {
           "stage": "checkout",
           "decision": "continue",
           "reasoning_zh": "价格合适，下单。",
           "concerns": [],
-          "quote_en": "“USB-C and I can drink straight from it. Ordered.”",
-          "quote_zh": "USB-C 充电，还能直接喝。我下单了。"
+          "quote_zh": "送给妹妹正合适，下单了。",
+          "quote_en": "Good gift for my sister. Ordered."
         }
       ]
     },
@@ -426,26 +434,31 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "看着挺精致。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "功能够用。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "continue",
-          "reasoning_zh": "差评数量不算多，但可以接受。",
-          "concerns": []
+          "reasoning_zh": "漏液的评价有点担心，但不多。",
+          "concerns": [
+            "漏液"
+          ]
         },
         {
           "stage": "shipping_returns",
           "decision": "continue",
-          "reasoning_zh": "30 天可退，风险还能接受。",
-          "concerns": []
+          "reasoning_zh": "保修才 90 天，店也挺新，先往下看看。",
+          "concerns": [
+            "保修只有 90 天",
+            "店铺太新"
+          ]
         },
         {
           "stage": "checkout",
@@ -454,8 +467,8 @@
           "concerns": [
             "到手价偏高"
           ],
-          "quote_en": "“With tax it is more than I expected. Saving it for later.”",
-          "quote_zh": "加税之后比我预期贵，先放购物车。"
+          "quote_zh": "加上税比我想的贵，先放购物车再说。",
+          "quote_en": "With tax it is more than I expected. Saving it for later."
         }
       ]
     },
@@ -475,24 +488,27 @@
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "价格还行。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
-          "concerns": []
+          "reasoning_zh": "没写续航，有点犹豫。",
+          "concerns": [
+            "续航没写清"
+          ]
         },
         {
           "stage": "reviews",
           "decision": "leave",
-          "reasoning_zh": "连着几条评价说漏液，健身包里可不能出这种事。",
+          "reasoning_zh": "漏液加上电池不耐用，两个问题都有人提，算了。",
           "concerns": [
-            "漏液"
+            "漏液",
+            "电池不耐用"
           ],
-          "quote_en": "“I was ready to buy, but reviews keep mentioning leaking.”",
-          "quote_zh": "我本来准备买，但评价一直提到漏液。"
+          "quote_zh": "漏液加上电池不耐用，两个问题都有人提，算了。",
+          "quote_en": "Leaks and a weak battery. Two red flags."
         }
       ]
     },
@@ -505,19 +521,19 @@
       "price_sensitivity": 5,
       "purchase_for_label": "送礼",
       "shopping_intent_label": "货比三家",
-      "final_purchase_intent": 10,
+      "final_purchase_intent": 18,
       "outcome": "left",
       "left_at": "search_card",
       "journey": [
         {
           "stage": "search_card",
           "decision": "leave",
-          "reasoning_zh": "差不多的东西别家卖 $25，我没理由点进去。",
+          "reasoning_zh": "同类产品便宜一截，没必要多花这个钱。",
           "concerns": [
             "比同类贵"
           ],
-          "quote_en": "“Similar ones are $25. No reason to click.”",
-          "quote_zh": "差不多的产品卖 25 美元，我没有理由点进去。"
+          "quote_zh": "同类产品便宜一截，没必要多花这个钱。",
+          "quote_en": "Others are much cheaper. Not worth the extra."
         }
       ]
     },
@@ -526,373 +542,385 @@
       "name": "Chris D.",
       "age": 49,
       "city": "休斯敦",
-      "income_band_label": "$3 万以下",
+      "income_band_label": "$4–6 万",
       "price_sensitivity": 4,
       "purchase_for_label": "自用",
       "shopping_intent_label": "货比三家",
-      "final_purchase_intent": 16,
+      "final_purchase_intent": 22,
       "outcome": "left",
       "left_at": "search_card",
       "journey": [
         {
           "stage": "search_card",
           "decision": "leave",
-          "reasoning_zh": "差不多的东西别家卖 $25，我没理由点进去。",
+          "reasoning_zh": "$39.99 对一个随行杯来说太贵了。",
           "concerns": [
             "比同类贵"
           ],
-          "quote_en": "“Similar ones are $25. No reason to click.”",
-          "quote_zh": "差不多的产品卖 25 美元，我没有理由点进去。"
+          "quote_zh": "$39.99 对一个随行杯来说太贵了。",
+          "quote_en": "$39.99 for a travel blender is too much."
         }
       ]
     },
     {
       "id": "P11",
       "name": "Nora H.",
-      "age": 36,
-      "city": "亚特兰大",
-      "income_band_label": "$4–6 万",
-      "price_sensitivity": 4,
+      "age": 29,
+      "city": "迈阿密",
+      "income_band_label": "$3 万以下",
+      "price_sensitivity": 5,
       "purchase_for_label": "送礼",
-      "shopping_intent_label": "货比三家",
-      "final_purchase_intent": 18,
+      "shopping_intent_label": "随便逛逛",
+      "final_purchase_intent": 15,
       "outcome": "left",
       "left_at": "search_card",
       "journey": [
         {
           "stage": "search_card",
           "decision": "leave",
-          "reasoning_zh": "差不多的东西别家卖 $25，我没理由点进去。",
+          "reasoning_zh": "预算只有 $25 左右，这个超了。",
           "concerns": [
             "比同类贵"
           ],
-          "quote_en": "“Similar ones are $25. No reason to click.”",
-          "quote_zh": "差不多的产品卖 25 美元，我没有理由点进去。"
+          "quote_zh": "预算只有 $25 左右，这个超了。",
+          "quote_en": "My budget is around $25. This is over."
         }
       ]
     },
     {
       "id": "P12",
       "name": "Kevin J.",
-      "age": 29,
-      "city": "迈阿密",
-      "income_band_label": "$3–6 万",
-      "price_sensitivity": 3,
+      "age": 36,
+      "city": "达拉斯",
+      "income_band_label": "$4–6 万",
+      "price_sensitivity": 4,
       "purchase_for_label": "自用",
-      "shopping_intent_label": "随便逛逛",
-      "final_purchase_intent": 28,
+      "shopping_intent_label": "货比三家",
+      "final_purchase_intent": 35,
       "outcome": "left",
       "left_at": "detail_page",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
-          "concerns": []
+          "reasoning_zh": "比别家贵一点，先看看有什么特别的。",
+          "concerns": [
+            "比同类贵"
+          ]
         },
         {
           "stage": "detail_page",
           "decision": "leave",
-          "reasoning_zh": "没写续航，也看不出杯子多大，我再看看别家。",
+          "reasoning_zh": "贵在哪里没说清楚，续航也没写，不值。",
           "concerns": [
             "续航没写清"
           ],
-          "quote_en": "“No battery info, no size reference. Going back.”",
-          "quote_zh": "没有电池信息，也看不出尺寸。我返回继续看别家。"
+          "quote_zh": "贵在哪里没说清楚，续航也没写，不值。",
+          "quote_en": "No clear reason it costs more, and no battery info."
         }
       ]
     },
     {
       "id": "P13",
       "name": "Mia C.",
-      "age": 33,
+      "age": 26,
       "city": "旧金山",
       "income_band_label": "$6–9 万",
       "price_sensitivity": 3,
-      "purchase_for_label": "自用",
-      "shopping_intent_label": "货比三家",
-      "final_purchase_intent": 24,
+      "purchase_for_label": "送礼",
+      "shopping_intent_label": "目标明确",
+      "final_purchase_intent": 40,
       "outcome": "left",
       "left_at": "detail_page",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "颜色适合送朋友。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "leave",
-          "reasoning_zh": "没写续航，也看不出杯子多大，我再看看别家。",
+          "reasoning_zh": "想知道充一次能用几天，页面上找不到。",
           "concerns": [
             "续航没写清"
           ],
-          "quote_en": "“No battery info, no size reference. Going back.”",
-          "quote_zh": "没有电池信息，也看不出尺寸。我返回继续看别家。"
+          "quote_zh": "充一次电能打几杯？页面上找不到。",
+          "quote_en": "How many blends per charge? It does not say."
         }
       ]
     },
     {
       "id": "P14",
       "name": "Ethan G.",
-      "age": 26,
-      "city": "哥伦布",
-      "income_band_label": "$3 万以下",
+      "age": 44,
+      "city": "亚特兰大",
+      "income_band_label": "$3–6 万",
       "price_sensitivity": 4,
-      "purchase_for_label": "自用",
-      "shopping_intent_label": "随便逛逛",
-      "final_purchase_intent": 22,
+      "purchase_for_label": "送礼",
+      "shopping_intent_label": "货比三家",
+      "final_purchase_intent": 30,
       "outcome": "left",
       "left_at": "detail_page",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
-          "concerns": []
+          "reasoning_zh": "价格偏高，但图片不错。",
+          "concerns": [
+            "比同类贵"
+          ]
         },
         {
           "stage": "detail_page",
           "decision": "leave",
-          "reasoning_zh": "没写续航，也看不出杯子多大，我再看看别家。",
+          "reasoning_zh": "看不出杯子到底多大，放不放得进车里的杯架？",
           "concerns": [
-            "续航没写清"
+            "看不出尺寸"
           ],
-          "quote_en": "“No battery info, no size reference. Going back.”",
-          "quote_zh": "没有电池信息，也看不出尺寸。我返回继续看别家。"
+          "quote_zh": "看不出杯子到底多大，放不放得进车里的杯架？",
+          "quote_en": "Can not tell the size. Will it fit my cup holder?"
         }
       ]
     },
     {
       "id": "P15",
       "name": "Grace Y.",
-      "age": 47,
-      "city": "圣何塞",
+      "age": 33,
+      "city": "波特兰",
       "income_band_label": "$6–9 万",
-      "price_sensitivity": 3,
-      "purchase_for_label": "送礼",
+      "price_sensitivity": 2,
+      "purchase_for_label": "自用",
       "shopping_intent_label": "目标明确",
-      "final_purchase_intent": 32,
+      "final_purchase_intent": 45,
       "outcome": "left",
       "left_at": "detail_page",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "正好想找一个上班带的。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "leave",
-          "reasoning_zh": "没写续航，也看不出杯子多大，我再看看别家。",
+          "reasoning_zh": "续航完全没提，每天都要充电的话太麻烦。",
           "concerns": [
             "续航没写清"
           ],
-          "quote_en": "“No battery info, no size reference. Going back.”",
-          "quote_zh": "没有电池信息，也看不出尺寸。我返回继续看别家。"
+          "quote_zh": "续航完全没提，每天都要充电的话太麻烦。",
+          "quote_en": "Nothing about battery life. Charging daily is a pain."
         }
       ]
     },
     {
       "id": "P16",
       "name": "Omar F.",
-      "age": 31,
-      "city": "达拉斯",
-      "income_band_label": "$4–6 万",
-      "price_sensitivity": 2,
+      "age": 39,
+      "city": "费城",
+      "income_band_label": "$6–9 万",
+      "price_sensitivity": 3,
       "purchase_for_label": "自用",
       "shopping_intent_label": "目标明确",
-      "final_purchase_intent": 42,
+      "final_purchase_intent": 48,
       "outcome": "left",
       "left_at": "reviews",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "评分还可以。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
-          "concerns": []
+          "reasoning_zh": "续航没写，先看看评价怎么说。",
+          "concerns": [
+            "续航没写清"
+          ]
         },
         {
           "stage": "reviews",
           "decision": "leave",
-          "reasoning_zh": "连着几条评价说漏液，健身包里可不能出这种事。",
+          "reasoning_zh": "好几个人说漏液，还有人说杯盖拧不紧。",
           "concerns": [
             "漏液"
           ],
-          "quote_en": "“I was ready to buy, but reviews keep mentioning leaking.”",
-          "quote_zh": "我本来准备买，但评价一直提到漏液。"
+          "quote_zh": "好几个人说漏液，还有人说杯盖拧不紧。",
+          "quote_en": "Several people say it leaks. Hard pass."
         }
       ]
     },
     {
       "id": "P17",
       "name": "Julia N.",
-      "age": 39,
+      "age": 47,
       "city": "明尼阿波利斯",
-      "income_band_label": "$6–9 万",
-      "price_sensitivity": 3,
+      "income_band_label": "$9 万以上",
+      "price_sensitivity": 1,
       "purchase_for_label": "送礼",
-      "shopping_intent_label": "货比三家",
-      "final_purchase_intent": 35,
+      "shopping_intent_label": "目标明确",
+      "final_purchase_intent": 52,
       "outcome": "left",
       "left_at": "reviews",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "送人的话价格不是问题。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "外观和包装都不错。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "leave",
-          "reasoning_zh": "连着几条评价说漏液，健身包里可不能出这种事。",
+          "reasoning_zh": "送人的东西要是漏液就尴尬了。",
           "concerns": [
             "漏液"
           ],
-          "quote_en": "“I was ready to buy, but reviews keep mentioning leaking.”",
-          "quote_zh": "我本来准备买，但评价一直提到漏液。"
+          "quote_zh": "送人的东西要是漏液就尴尬了。",
+          "quote_en": "A leaking gift would be embarrassing."
         }
       ]
     },
     {
       "id": "P18",
       "name": "Ben S.",
-      "age": 24,
-      "city": "盐湖城",
-      "income_band_label": "$3 万以下",
+      "age": 31,
+      "city": "纳什维尔",
+      "income_band_label": "$3–6 万",
       "price_sensitivity": 4,
       "purchase_for_label": "自用",
       "shopping_intent_label": "随便逛逛",
-      "final_purchase_intent": 26,
+      "final_purchase_intent": 40,
       "outcome": "left",
       "left_at": "reviews",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "有点贵，但看看再说。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "功能还行。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "leave",
-          "reasoning_zh": "连着几条评价说漏液，健身包里可不能出这种事。",
+          "reasoning_zh": "花这个钱还漏液？不考虑了。",
           "concerns": [
             "漏液"
           ],
-          "quote_en": "“I was ready to buy, but reviews keep mentioning leaking.”",
-          "quote_zh": "我本来准备买，但评价一直提到漏液。"
+          "quote_zh": "花这个钱还漏液？不考虑了。",
+          "quote_en": "Paying this much for something that leaks? No."
         }
       ]
     },
     {
       "id": "P19",
       "name": "Hannah Z.",
-      "age": 44,
-      "city": "波特兰",
-      "income_band_label": "$9 万以上",
-      "price_sensitivity": 1,
+      "age": 42,
+      "city": "盐湖城",
+      "income_band_label": "$6–9 万",
+      "price_sensitivity": 2,
       "purchase_for_label": "自用",
       "shopping_intent_label": "目标明确",
-      "final_purchase_intent": 50,
+      "final_purchase_intent": 64,
       "outcome": "left",
       "left_at": "shipping_returns",
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "看起来不错。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "参数基本够用。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "continue",
-          "reasoning_zh": "差评数量不算多，但可以接受。",
-          "concerns": []
+          "reasoning_zh": "有漏液的差评，但我可以接受先试试。",
+          "concerns": [
+            "漏液"
+          ]
         },
         {
           "stage": "shipping_returns",
           "decision": "leave",
-          "reasoning_zh": "带电机的东西只保修 90 天，我去买保修一年的那款。",
+          "reasoning_zh": "店太新、保修又短，万一坏了没人管。",
           "concerns": [
-            "保修只有 90 天"
+            "保修只有 90 天",
+            "店铺太新"
           ],
-          "quote_en": "“90 days of warranty on a motor? I will pick the one with a year.”",
-          "quote_zh": "电机只保修 90 天？我会选保修一年的。"
+          "quote_zh": "店才开了 8 个月，坏了找谁？",
+          "quote_en": "The store is only 8 months old. Who do I call if it breaks?"
         }
       ]
     },
     {
       "id": "P20",
       "name": "Leo M.",
-      "age": 35,
+      "age": 25,
       "city": "圣地亚哥",
-      "income_band_label": "$6–9 万",
-      "price_sensitivity": 2,
+      "income_band_label": "$4–6 万",
+      "price_sensitivity": 3,
       "purchase_for_label": "自用",
-      "shopping_intent_label": "目标明确",
-      "final_purchase_intent": 82,
+      "shopping_intent_label": "随便逛逛",
+      "final_purchase_intent": 68,
       "outcome": "purchased",
       "left_at": null,
       "journey": [
         {
           "stage": "search_card",
           "decision": "continue",
-          "reasoning_zh": "价格和评分看起来能接受，点进去看看。",
+          "reasoning_zh": "价格还能接受。",
           "concerns": []
         },
         {
           "stage": "detail_page",
           "decision": "continue",
-          "reasoning_zh": "便携和 USB-C 充电符合需求，继续了解。",
+          "reasoning_zh": "USB-C 充电很方便。",
           "concerns": []
         },
         {
           "stage": "reviews",
           "decision": "continue",
-          "reasoning_zh": "差评数量不算多，但可以接受。",
+          "reasoning_zh": "差评主要是漏液，我拧紧一点应该没事。",
           "concerns": []
         },
         {
           "stage": "shipping_returns",
           "decision": "continue",
-          "reasoning_zh": "30 天可退，风险还能接受。",
-          "concerns": []
+          "reasoning_zh": "保修短、店也新，不过 30 天能退。",
+          "concerns": [
+            "保修只有 90 天",
+            "店铺太新"
+          ]
         },
         {
           "stage": "checkout",
           "decision": "continue",
-          "reasoning_zh": "价格合适，下单。",
+          "reasoning_zh": "用券后可以，下单。",
           "concerns": [],
-          "quote_en": "“USB-C and I can drink straight from it. Ordered.”",
-          "quote_zh": "USB-C 充电，还能直接喝。我下单了。"
+          "quote_zh": "用券后价格可以，先买一个试试。",
+          "quote_en": "With the coupon it is fine. Giving it a try."
         }
       ]
     }
@@ -901,141 +929,162 @@
     "product": [
       {
         "priority": 1,
-        "title": "把电池续航和容量做成硬指标",
-        "why": "续航是详情页和评价区反复出现的顾虑，直接影响买家是否继续。",
-        "todo": [
-          "明确充满电可打几杯",
-          "在主图第 2 张放续航数字",
-          "评估电池从 1500mAh 升级到 2000mAh"
-        ],
-        "mentions": 6,
+        "title": "解决漏液，并让买家看到你解决了",
+        "mentions": 9,
         "total": 20,
         "stages": [
-          "detail_page",
           "reviews"
         ],
-        "quote_zh": "“没写充一次电能打几杯。”",
+        "why": "漏液是流失最大的原因：进入评价区的 11 位里走了 5 位，5 位都提到了漏液。对照实验里降价也没让这部分人回来。",
+        "todo": [
+          "排查密封圈和杯盖螺纹，确认漏液是不是批次问题",
+          "改进后拍一段「装满倒置 24 小时不漏」的测试视频，放到详情页"
+        ],
+        "quote_zh": "连着三条说漏液，健身包里可不能出这种事。",
         "persona_ids": [
           "P01",
-          "P05",
+          "P02",
+          "P04",
+          "P07",
           "P08",
-          "P12"
+          "P16",
+          "P17",
+          "P18",
+          "P19"
         ]
       },
       {
         "priority": 2,
-        "title": "重点解决杯盖密封和漏液担忧",
-        "why": "漏液是最严重的负面主题，且发生在评价区这个高流失环节。",
-        "todo": [
-          "检查密封圈结构",
-          "在包装或说明书里强调防漏测试",
-          "回复相关差评说明改进"
-        ],
+        "title": "确认电池续航够用，并给出实测数字",
         "mentions": 7,
         "total": 20,
         "stages": [
-          "reviews"
+          "detail_page"
         ],
-        "quote_zh": "“健身包里可不能出这种事。”",
+        "why": "买家想知道「充一次电能打几杯」，页面上没有答案，有 3 位因此直接离开。",
+        "todo": [
+          "实测满电能打多少杯（冰块、冻水果各测一次）",
+          "如果低于 10 杯，评估换更大容量的电池"
+        ],
+        "quote_zh": "充一次电能打几杯？页面上找不到。",
         "persona_ids": [
           "P01",
+          "P05",
           "P08",
-          "P16",
-          "P17"
+          "P12",
+          "P13",
+          "P15",
+          "P16"
         ]
       },
       {
         "priority": 3,
-        "title": "考虑延长电机保修",
-        "why": "高收入、低价格敏感买家也会因为保修短而离开。",
-        "todo": [
-          "核算保修成本",
-          "评估 1 年保修作为卖点"
-        ],
-        "mentions": 3,
+        "title": "把保修从 90 天延长到 1 年",
+        "mentions": 5,
         "total": 20,
         "stages": [
           "shipping_returns"
         ],
-        "quote_zh": "“90 天保修太短。”",
+        "why": "对带电机的小家电，买家把保修长短当作质量信号。走到这一步的 6 位里有 2 位因为保修太短离开。",
+        "todo": [
+          "先算延长保修的预期返修成本，再决定"
+        ],
+        "quote_zh": "带电机的东西只保修 90 天，太短了。",
         "persona_ids": [
           "P04",
-          "P19"
+          "P06",
+          "P07",
+          "P19",
+          "P20"
         ]
       }
     ],
     "ops": [
       {
         "priority": 1,
-        "title": "主图和标题先讲清续航、容量和防漏",
-        "why": "买家在详情页早期就在找这些信息，找不到会返回搜索结果。",
-        "todo": [
-          "标题加入 USB-C、续航杯数",
-          "第 2 张主图放尺寸对比",
-          "第 3 张主图展示防漏测试"
-        ],
-        "mentions": 8,
+        "title": "详情页第一屏直接回答「漏不漏、能用多久」",
+        "mentions": 13,
         "total": 20,
         "stages": [
-          "search_card",
-          "detail_page"
+          "detail_page",
+          "reviews"
         ],
-        "quote_zh": "“没写续航，也看不出杯子多大。”",
+        "why": "漏液和续航是两大顾虑，但现在的五点描述和主图都没正面回答。",
+        "todo": [
+          "主图第 2 张放防漏测试，第 3 张放续航数字",
+          "五点描述第一条写防漏设计"
+        ],
+        "quote_zh": "没写续航，也看不出杯子多大，我再看看别家。",
         "persona_ids": [
+          "P01",
+          "P02",
+          "P04",
           "P05",
+          "P07",
+          "P08",
           "P12",
           "P13",
-          "P14"
+          "P15",
+          "P16",
+          "P17",
+          "P18",
+          "P19"
         ]
       },
       {
         "priority": 2,
-        "title": "主动管理漏液差评",
-        "why": "评价区是流失最多的地方，差评会放大买家的风险感。",
-        "todo": [
-          "置顶回复漏液差评",
-          "说明新版密封圈",
-          "用 A+ 页面展示测试过程"
-        ],
-        "mentions": 7,
+        "title": "逐条回复漏液差评，说明改进批次",
+        "mentions": 9,
         "total": 20,
         "stages": [
           "reviews"
         ],
-        "quote_zh": "“连续几条评价说漏液。”",
+        "why": "买家看到差评下面有商家认真回复，顾虑会小很多。现在 3 条漏液差评都没有回复。",
+        "todo": [
+          "产品改进后，在每条漏液差评下说明原因和改进批次",
+          "附上售后联系方式"
+        ],
+        "quote_zh": "有人说漏液，但也有人说拧紧就没事。",
         "persona_ids": [
           "P01",
+          "P02",
+          "P04",
+          "P07",
           "P08",
-          "P16"
+          "P16",
+          "P17",
+          "P18",
+          "P19"
         ]
       },
       {
         "priority": 3,
-        "title": "用优惠券降低首次尝试门槛",
-        "why": "价格敏感买家在搜索卡片就流失，优惠券能提高点进率。",
-        "todo": [
-          "测试 $2–3 优惠券",
-          "对比券后点击率",
-          "避免把原价提得过高"
-        ],
-        "mentions": 5,
+        "title": "先别直接降价，用优惠券测试价格",
+        "mentions": 6,
         "total": 20,
         "stages": [
-          "search_card",
-          "checkout"
+          "search_card"
         ],
-        "quote_zh": "“用券后到手 $37.99，下单。”",
+        "why": "对照实验显示降到 $29.99 能多 3 单，但漏液问题不会因此消失。先修好漏液，再用限时优惠券测试价格，比直接降价更灵活。",
+        "todo": [
+          "漏液改进上线后，再跑一次对照实验",
+          "用限时券代替直接改价，方便随时撤回"
+        ],
+        "quote_zh": "差不多的东西别家卖 $25，我没理由点进去。",
         "persona_ids": [
-          "P02",
           "P03",
           "P09",
-          "P10"
+          "P10",
+          "P11",
+          "P12",
+          "P14"
         ]
       }
     ]
   },
   "compare": {
     "variant_label": "降价 $29.99",
+    "question": "如果把价格降到 $29.99 会怎样？",
     "change": {
       "field": "price_usd",
       "from": 39.99,
@@ -1044,26 +1093,41 @@
     "metrics": [
       {
         "label": "模拟下单率",
-        "base": "15%",
-        "variant": "30%",
-        "delta": "+15 个百分点",
+        "base": "15%（3 位）",
+        "variant": "30%（6 位）",
+        "delta": "多 3 位",
         "better": true
       },
       {
-        "label": "评价区流失率",
-        "base": "45%",
-        "variant": "36%",
-        "delta": "-9 个百分点",
+        "label": "价格敏感人群下单",
+        "base": "0 / 8",
+        "variant": "3 / 8",
+        "delta": "多 3 位",
         "better": true
       },
       {
-        "label": "单次模拟成本",
-        "base": "¥0.42",
-        "variant": "¥0.84",
-        "delta": "+¥0.42",
+        "label": "在搜索结果页离开",
+        "base": "4 位",
+        "variant": "1 位",
+        "delta": "少 3 位",
+        "better": true
+      },
+      {
+        "label": "提到漏液",
+        "base": "9 位",
+        "variant": "9 位",
+        "delta": "没变",
         "better": null
+      },
+      {
+        "label": "平均购买意愿",
+        "base": "42",
+        "variant": "55",
+        "delta": "高 13",
+        "better": true
       }
     ],
-    "insight": "降价能明显提升下单率，但主要减少价格和结账环节的流失；漏液与续航问题仍然存在，不能只靠降价解决。"
+    "insight": "降价把价格敏感的买家拉了回来，但担心漏液的一位都没少。降价治不了漏液，建议先修漏液，再决定要不要降价。",
+    "insight_emphasis": "降价治不了漏液"
   }
 }

@@ -1,20 +1,23 @@
 [
   {
     "run_id": "pulppal-3",
-    "title": "PulpPal 便携榨汁杯",
-    "subtitle": "亚马逊美国 · 20 位买家",
-    "is_compare": false
+    "title": "PulpPal 榨汁杯 · 运行 #3",
+    "subtitle": "亚马逊美国 · 今天 14:32",
+    "is_compare": false,
+    "href": "/runs/pulppal-3"
   },
   {
-    "run_id": "pulppal-2",
-    "title": "榨汁杯降价对照",
-    "subtitle": "亚马逊美国 · 对照实验",
-    "is_compare": true
+    "run_id": "pulppal-3-compare",
+    "title": "对照：改价 $29.99",
+    "subtitle": "亚马逊美国 · 今天 14:40",
+    "is_compare": true,
+    "href": "/runs/pulppal-3/report#compare"
   },
   {
-    "run_id": "pet-bottle-1",
-    "title": "宠物外出水杯",
-    "subtitle": "亚马逊美国 · 20 位买家",
-    "is_compare": false
+    "run_id": "bottle-2",
+    "title": "硅胶折叠水杯 · 运行 #2",
+    "subtitle": "亚马逊美国 · 12月18日",
+    "is_compare": false,
+    "href": "/runs/pulppal-3"
   }
 ]

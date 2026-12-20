@@ -61,6 +61,7 @@ market-sim/
 │   └── demo_company/
 │       ├── config.yaml
 │       └── products/pulppal-juicer.json
+├── deploy/                      # B3b：Dockerfile、docker-compose.yml（见 SECURITY.md）
 ├── web/                         # 前端：React + TypeScript + Vite（见 FRONTEND_SPEC.md）
 │   └── src/{types.ts,api.ts,pages/,components/,mock/}
 ├── outputs/                     # 运行产物和 SQLite 数据库（gitignore），按 租户/运行id 分目录

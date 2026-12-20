@@ -27,6 +27,9 @@
 - Python 3.11；依赖写在 `pyproject.toml`；格式化用 `ruff format`，检查用 `ruff check`；测试用 `pytest`。
 - 前端在 `market-sim/web/`：React + TypeScript + Vite，npm 管理依赖并提交 `package-lock.json`；检查用 `npm run lint`，测试用 Vitest。不引入 UI 组件库和 Tailwind，样式用普通 CSS + CSS 变量（见 `market-sim/docs/FRONTEND_SPEC.md`）。
 - 前端页面只通过 `src/api.ts` 取数据；`src/types.ts` 是前后端的数据合同，后端必须按它返回。
+- **验收测试和标准示例数据由仓库主人编写，不许修改**：`.github/workflows/ci.yml`、`market-sim/tools/gen_fixture.py`、`market-sim/web/src/mock/`、`market-sim/web/src/test/acceptance/`、`market-sim/web/e2e/`、`market-sim/web/playwright.config.ts`。CI 会检查。觉得它们有错，写进 PR 描述的「文档问题」。也不许为了过测试作弊（写死数字、把文字藏起来只给测试看）。
+- 提交前在本地把 CI 里的检查全部跑一遍（见各阶段的测试标准），**全绿再提交**。
+- **安全与容器**：遵守 `market-sim/docs/SECURITY.md`。要点：密钥同时支持 `*_FILE` 文件方式；日志里不能出现密钥和个人信息；所有数据按 `tenant_id` 隔离；容器用普通用户、只读、不用特权；数据库地址只从 `DATABASE_URL` 读取。技术栈以 `market-sim/docs/TECH_STACK.md` 为准，想换要在 PR 里说明理由。
 
 ## PR 描述模板
 
@@ -46,4 +49,7 @@
 
 ## 文档问题 / 遗留事项
 （没有就写"无"）
+
+## 值得记进知识库的经验
+（这次踩过的坑、做出的取舍、学到的规则，1~3 条，每条写清楚「规则 + 为什么」。仓库主人会整理进 FDE-Knowledge-Base。没有就写"无"）
 ```
