@@ -36,11 +36,12 @@
 
 ## F2：前端（假数据）
 
-**完整任务说明和验收标准见 [`FRONTEND_SPEC.md`](FRONTEND_SPEC.md)。** 要点：
+**三份文档：[计划](F2_PLAN.md)（做什么、按什么顺序）· [前端规格 v2](FRONTEND_SPEC.md)（做成什么样）· [测试标准](F2_TEST_STANDARD.md)（怎么算做完）。** 要点：
 - React + TypeScript + Vite，放在 `market-sim/web/`。
-- 4 个页面全部用假数据跑通，页面只通过 `api.ts` 取数据。
-- `types.ts` 是前后端之间的数据合同。
-- 新增 GitHub Actions，覆盖 Python 和前端两部分。
+- 4 个页面全部用**标准示例数据**跑通，页面只通过 `api.ts` 取数据；`types.ts` 是前后端之间的数据合同。
+- 验收测试（单元 + Playwright 端到端，电脑和手机两种宽度）由仓库主人编写并锁定，**全部通过才算完成**。
+- CI（`.github/workflows/ci.yml`）已由仓库主人建好，会检查锁定文件有没有被改。
+- 第一次尝试（PR #6）和设计稿出入较大，2026-12-20 按 v2 规格重做。
 
 ## B1：知识库
 
@@ -116,7 +117,7 @@
 **任务**
 - 用 FastAPI 提供接口，返回格式和 `web/src/types.ts` 一致：
   - `GET /api/runs`、`GET /api/runs/{run_id}`、`GET /api/products`
-  - `POST /api/briefs`、`POST /api/estimate`、`POST /api/runs`（后台启动模拟，立即返回 run_id）
+  - `POST /api/briefs`、`POST /api/runs`（后台启动模拟，立即返回 run_id）
   - `GET /api/runs/{run_id}/status`、`GET /api/runs/{run_id}/report.md`
 - 前端 `api.ts` 改成请求这些接口（保留一个开关，可以切回假数据）。
 - 「导出 Markdown」按钮可用了；发起模拟后显示进度，完成后自动跳到结果页。

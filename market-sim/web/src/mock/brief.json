@@ -1,0 +1,14 @@
+{
+  "product_id": "pulppal-juicer",
+  "platform_id": "amazon_us",
+  "questions": [
+    "美国亚马逊上的目标买家会不会买？下单率大概多少？",
+    "买家在哪一步离开，为什么？",
+    "降到 $29.99 能挽回多少人？"
+  ],
+  "n_personas": 20,
+  "compare": {
+    "field": "price_usd",
+    "to": 29.99
+  }
+}
