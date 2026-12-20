@@ -2,6 +2,8 @@
 
 **顺序：先定前端，再做知识库、数据库、后端，最后接 API。** 每个阶段对应**一个分支、一个 PR**，仓库主人审核合并后才开始下一个。
 
+技术栈见 [`TECH_STACK.md`](TECH_STACK.md)；从 B1 起，所有阶段都要遵守 [`SECURITY.md`](SECURITY.md)。
+
 | 阶段 | 内容 | 做完能看到什么 | 状态 |
 |---|---|---|---|
 | M0 | 项目骨架 + 模型连通 | 模型回一句话 | ✅ 已合并 |
@@ -56,30 +58,36 @@
 - `config.py`：加载租户配置、商品、平台配置。校验失败时给出清楚的中文报错。
 - 加载现有的 `tenants/demo_company/` 和 `platforms/amazon_us.yaml`。字段不够用可以补充，但要在 PR 里说明。
 - 提供 `get_stage_view(product, stage_id)`：只返回某个环节能看到的商品字段（M3 的"不泄露后面环节信息"就靠它）。
+- `config.py` 的密钥读取支持 `*_FILE`（从文件读，优先）和环境变量两种方式；打印配置时密钥打码（SECURITY.md 第 2 节）。
 
 **验收**
 - [ ] 单元测试：样例数据全部能加载并通过校验
 - [ ] 单元测试：故意写错一个字段，报错信息能看懂
 - [ ] 单元测试：租户 A 读不到租户 B 的商品（新增一个测试用的 `tenants/test_company_b/`）
 - [ ] 单元测试：`get_stage_view(..., "reviews")` 不包含 `shipping_returns`、`checkout` 和 `internal` 的字段
+- [ ] 单元测试：同时设置 `DASHSCOPE_API_KEY_FILE` 和 `DASHSCOPE_API_KEY` 时以文件为准；打印配置时看不到完整密钥
 
 ## B2：数据库
 
 **任务**
 - `schemas.py` 中和运行相关的结构：Persona、StageResult、SimulationRun（见 ARCHITECTURE 第 3 节）。
-- 用 SQLite 存储（标准库 `sqlite3` 即可，不引入 ORM，SQL 写在一个文件里，方便新手阅读）。表：
+- 用 **SQLAlchemy Core** 访问数据库（不用 ORM 的模型类，表结构和查询写在一个文件里，方便新手阅读），数据库地址从 `DATABASE_URL` 读取：本地默认是 SQLite，部署时用 PostgreSQL。只使用两种数据库都支持的写法。表：
   - `runs`：运行记录、状态、参数、对照实验改了什么、用量
   - `personas`
   - `stage_results`
   - `reports`：结构化结果，加 Markdown
   - `chat_messages`：A2 用，按 `(tenant_id, chat_id)` 存
 - 所有表都带 `tenant_id`，所有查询都必须按 `tenant_id` 过滤。
+- 模拟任务的状态（排队中 / 运行中 / 完成 / 失败）存进 `runs` 表，不只放在内存里。
+- 对话记录按租户配置的保留天数（默认 90 天）清理；提供 `python -m market_sim purge --tenant <id>`，删除某个租户的全部数据。
 - 在 `docs/` 下写 `DATABASE.md`：画出表之间的关系，并用大白话解释每张表。
 
 **验收**
 - [ ] 单元测试：存一次完整运行再读出来，内容一致
 - [ ] 单元测试：用租户 B 的身份查不到租户 A 的运行
-- [ ] 数据库文件在 `outputs/` 下，不提交到仓库
+- [ ] 本地 SQLite 文件在 `outputs/` 下，不提交到仓库
+- [ ] CI 同时在 SQLite 和 PostgreSQL（GitHub Actions 的服务容器）上跑数据库测试
+- [ ] 单元测试：超过保留期限的对话记录会被清理；`purge` 后查不到该租户的任何数据
 
 ## B3a：后端：模拟引擎（假模型）
 
@@ -113,11 +121,16 @@
 - 前端 `api.ts` 改成请求这些接口（保留一个开关，可以切回假数据）。
 - 「导出 Markdown」按钮可用了；发起模拟后显示进度，完成后自动跳到结果页。
 - 租户先用配置里的默认租户，不做登录。
+- **容器化**（按 SECURITY.md 第 1 节）：后端 `Dockerfile`（普通用户、只读、`/healthz`）、前端 `Dockerfile`（`nginx-unprivileged`，8080 端口）、`.dockerignore`、`docker-compose.yml`（web + api + PostgreSQL，带安全配置和数据卷）。
+- CI 增加：构建两个镜像，用 Trivy 扫描漏洞，高危漏洞让构建失败。
 
 **验收**
 - [ ] 后端用 `--fake-llm` 启动后，在前端发起一次模拟，跑完能看到结果页，所有数字来自后端
 - [ ] 接口的单元测试（FastAPI TestClient）
 - [ ] 前端切回假数据开关后仍能运行
+- [ ] 在一台干净的机器上，`docker compose up` 就能跑起完整的系统（前端 + 后端 + PostgreSQL），PR 里贴出 `docker compose ps` 的结果
+- [ ] `docker compose exec api id` 显示不是 root；容器的文件系统是只读的
+- [ ] Trivy 扫描结果贴在 PR 里
 
 ## A1：接大模型 API + 质量评估
 
@@ -146,6 +159,7 @@
 - `agent/tools.py` + `agent/loop.py`（见 ARCHITECTURE 第 6 节），系统提示词用 `prompts/orchestrator_agent.md`。
 - 按 `docs/design/Feishu.dc.html` 做结果卡片，用飞书卡片搭建工具做好后导出 JSON。卡片上的「打开完整报告」链接到 B3b 的网页。
 - 对话历史存进 B2 的 `chat_messages` 表。
+- 飞书机器人作为单独的容器加进 `docker-compose.yml`；飞书应用只申请 SECURITY.md 第 4 节列出的权限。
 
 **验收**
 - [ ] 在飞书里给机器人发消息，能收到原样回复；同一条消息被重复推送时只回复一次（单元测试）
@@ -164,4 +178,5 @@
 - 不同厂商的模型扮演不同的买家，比较多样性
 - 根据一段文字描述直接创建商品
 - 商品库管理页面、历史运行对比页面
-- 部署到云服务器
+- 部署到云服务器：演示用香港服务器；面向真实客户用内地服务器加 ICP 备案，或部署在客户自己的云账号里（见 TECH_STACK.md 第 3 节）
+- 镜像推送到阿里云容器镜像服务（ACR），方便内地服务器拉取
