@@ -1,0 +1,95 @@
+# 持续集成（仓库主人维护，开发者不得修改）。每次提 PR、每次合并到 main 都会自动运行。
+# 不使用任何密钥。
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: market-sim
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+      - name: 标准示例数据和生成脚本的输出一致
+        run: |
+          python tools/gen_fixture.py /tmp/fixture
+          diff -r /tmp/fixture web/src/mock
+
+  locked-files:
+    # 验收测试、标准示例数据、测试配置和 CI 本身，PR 里不能改
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 检查锁定文件没有被修改
+        run: |
+          git diff --stat --exit-code "origin/${{ github.base_ref }}" HEAD -- \
+            market-sim/docs/ci-workflow.yml \
+            market-sim/tools/gen_fixture.py \
+            market-sim/web/src/mock \
+            market-sim/web/src/test/acceptance \
+            market-sim/web/e2e \
+            market-sim/web/playwright.config.ts \
+            market-sim/tests/acceptance \
+            market-sim/tenants \
+            market-sim/platforms \
+          || { echo "::error::锁定文件被修改了。觉得测试或数据有错，请在 PR 描述里写明，由仓库主人修改。"; exit 1; }
+      - name: CI 配置和仓库主人提供的版本一致
+        # .github/workflows/ci.yml 必须和锁定的 market-sim/docs/ci-workflow.yml 一字不差
+        run: |
+          diff .github/workflows/ci.yml market-sim/docs/ci-workflow.yml \
+          || { echo "::error::.github/workflows/ci.yml 和 market-sim/docs/ci-workflow.yml 不一致，请原样复制。"; exit 1; }
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: market-sim/web
+    steps:
+      - uses: actions/checkout@v4
+      - name: 前端项目是否已经建好
+        id: app
+        working-directory: .
+        run: |
+          if [ -f market-sim/web/package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.app.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: market-sim/web/.nvmrc
+          cache: npm
+          cache-dependency-path: market-sim/web/package-lock.json
+      - if: steps.app.outputs.exists == 'true'
+        run: npm ci
+      - if: steps.app.outputs.exists == 'true'
+        run: npm run lint
+      - if: steps.app.outputs.exists == 'true'
+        run: npm test
+      - if: steps.app.outputs.exists == 'true'
+        run: npm run build
+      - if: steps.app.outputs.exists == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.app.outputs.exists == 'true'
+        run: npx playwright test
+        env:
+          CI: 'true'
+      - if: failure() && steps.app.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: market-sim/web/test-results
+          retention-days: 7
