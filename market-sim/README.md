@@ -59,3 +59,15 @@ AI 模拟的买家**不是真实用户**。它的价值是低成本、快速地�
 ## 状态
 
 设计文档已完成，按 [ROADMAP](docs/ROADMAP.md) 开发中。
+
+## 前端（F2 假数据）
+
+需要先安装 Node.js LTS（版本见 `market-sim/web/.nvmrc`）。
+
+```powershell
+cd market-sim/web
+npm ci
+npm run dev
+```
+
+浏览器打开终端里显示的地址（通常是 `http://localhost:5173`）。当前 4 个页面都使用假数据，不会调用后端或大模型。常用检查：`npm run lint`、`npm test`、`npm run build`。

@@ -1,0 +1,29 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -e ".[dev]"
+        working-directory: market-sim
+      - run: ruff check . && ruff format --check . && pytest
+        working-directory: market-sim
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: market-sim/web/.nvmrc
+          cache: npm
+          cache-dependency-path: market-sim/web/package-lock.json
+      - run: npm ci
+        working-directory: market-sim/web
+      - run: npm run lint && npm test && npm run build
+        working-directory: market-sim/web

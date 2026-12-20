@@ -1,0 +1,20 @@
+[
+  {
+    "run_id": "pulppal-3",
+    "title": "PulpPal 便携榨汁杯",
+    "subtitle": "亚马逊美国 · 20 位买家",
+    "is_compare": false
+  },
+  {
+    "run_id": "pulppal-2",
+    "title": "榨汁杯降价对照",
+    "subtitle": "亚马逊美国 · 对照实验",
+    "is_compare": true
+  },
+  {
+    "run_id": "pet-bottle-1",
+    "title": "宠物外出水杯",
+    "subtitle": "亚马逊美国 · 20 位买家",
+    "is_compare": false
+  }
+]
