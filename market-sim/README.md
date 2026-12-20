@@ -63,3 +63,32 @@ AI 模拟的买家**不是真实用户**。它的价值是低成本、快速地�
 ## 状态
 
 设计文档已完成，按 [ROADMAP](docs/ROADMAP.md) 开发中。
+
+## 前端（F2 假数据）
+
+需要先安装 Node.js LTS（版本见 `market-sim/web/.nvmrc`）。
+
+```powershell
+cd market-sim/web
+npm ci
+npm run dev
+```
+
+浏览器打开终端里显示的地址（通常是 `http://localhost:5173`）。当前 4 个页面和 404 状态都使用假数据，不会调用后端或大模型。
+
+常用检查：
+
+```powershell
+npm run lint       # ESLint
+npm test           # Vitest：数据一致性和工具函数验收
+npm run build      # TypeScript + 生产构建
+npx playwright install chromium
+npx playwright test  # 端到端验收；会自动启动开发服务器并生成截图
+```
+
+本机已经安装 Chrome、但无法下载 Playwright 浏览器时，可以运行：
+
+```powershell
+$env:PW_CHANNEL='chrome'
+npx playwright test
+```
