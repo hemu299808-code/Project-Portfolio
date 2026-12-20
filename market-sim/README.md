@@ -22,6 +22,9 @@
 | [docs/F2_PLAN.md](docs/F2_PLAN.md) | 前端阶段计划：目标、分工、开发顺序、完成标准 | 开发 |
 | [docs/FRONTEND_SPEC.md](docs/FRONTEND_SPEC.md) | 前端规格 v2：页面、路由、数据格式、固定文案、测试标记 | 开发 |
 | [docs/F2_TEST_STANDARD.md](docs/F2_TEST_STANDARD.md) | 前端测试标准：四层检查、锁定文件、通过标准 | 开发 / 验收 |
+| [docs/B1_PLAN.md](docs/B1_PLAN.md) | 知识库阶段计划：目标、分工、开发顺序、完成标准 | 开发 |
+| [docs/B1_SPEC.md](docs/B1_SPEC.md) | 知识库规格：数据结构、加载函数、报错规则、安全 | 开发 |
+| [docs/B1_TEST_STANDARD.md](docs/B1_TEST_STANDARD.md) | 知识库测试标准：锁定文件、54 条验收测试、通过标准 | 开发 / 验收 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |
 | [docs/TECH_STACK.md](docs/TECH_STACK.md) | 技术栈、三套环境、部署在哪里、决策记录 | 开发 |

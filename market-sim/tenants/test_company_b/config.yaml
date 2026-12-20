@@ -1,0 +1,16 @@
+# 测试用租户（虚构）：只用来验证「租户之间互相看不到数据」。不要用它跑真实模拟。
+
+tenant_id: test_company_b
+company_name: 测试租户 B（虚构公司）
+display_name: 测试公司 B
+team_label: 测试
+
+platforms: [amazon_us]
+
+simulation:
+  default_personas: 5
+  max_personas: 10
+  max_concurrency: 2
+  confirm_if_cost_over_cny: 1
+
+chat_retention_days: 30

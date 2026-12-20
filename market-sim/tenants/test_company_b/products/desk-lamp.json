@@ -1,0 +1,54 @@
+{
+  "product_id": "desk-lamp",
+  "name": "LumiDesk 护眼台灯",
+  "fictional": true,
+  "_note": "测试租户 B 的虚构商品，只用于租户隔离测试。",
+  "category": "Desk Lamp",
+  "search_query": "led desk lamp",
+  "internal": {
+    "unit_cost_usd": 6.2
+  },
+  "search_card": {
+    "title": "LumiDesk LED Desk Lamp, Dimmable, USB-C Powered",
+    "main_image": "白色背景上一盏白色折叠台灯",
+    "price_usd": 25.99,
+    "list_price_usd": null,
+    "rating": 4.0,
+    "review_count": 58,
+    "badges": [],
+    "delivery_promise": "FREE delivery Mon, Dec 29"
+  },
+  "market_alternatives": {
+    "price_range_usd": [15.99, 45.99],
+    "notes": ["同类台灯很多，价格差别大"]
+  },
+  "detail_page": {
+    "title": "LumiDesk LED Desk Lamp, Dimmable, USB-C Powered",
+    "bullet_points": ["5 levels of brightness", "Foldable arm"],
+    "images": ["主图：产品白底图"],
+    "variants": ["White"],
+    "details": {"power": "5W"}
+  },
+  "reviews": {
+    "rating": 4.0,
+    "review_count": 58,
+    "distribution": {"5": 0.5, "4": 0.2, "3": 0.1, "2": 0.1, "1": 0.1},
+    "top_positive": [{"stars": 5, "title": "Nice light", "text": "Soft light, good for reading."}],
+    "top_critical": [{"stars": 1, "title": "Flickers", "text": "Started flickering after a month."}]
+  },
+  "shipping_returns": {
+    "fulfillment": "Ships from Amazon",
+    "seller_info": "店铺开业 1 年",
+    "delivery_days": "3 days",
+    "return_window_days": 30,
+    "return_policy": "30-day returns.",
+    "warranty": "1-year warranty"
+  },
+  "checkout": {
+    "price_usd": 25.99,
+    "coupon": null,
+    "final_price_usd": 25.99,
+    "estimated_tax_note": "Tax calculated at checkout",
+    "subscribe_and_save": false
+  }
+}

@@ -9,8 +9,8 @@
 | M0 | 项目骨架 + 模型连通 | 模型回一句话 | ✅ 已合并 |
 | F0 | 同类产品前端调研 | `docs/UI_RESEARCH.md` | ✅ 已合并 |
 | F1 | 设计定稿 | `docs/design/` + `docs/FRONTEND_SPEC.md` | ✅ 已定稿 |
-| **F2** | **前端（假数据）** | **浏览器里能点的 4 个页面** | 进行中 |
-| B1 | 知识库 | 能加载商品资料、平台规则、人群分布、顾虑分类 | |
+| F2 | 前端（假数据） | 浏览器里能点的 4 个页面 | ✅ 已合并 |
+| **B1** | **知识库** | **能加载商品资料、平台规则、人群分布、顾虑分类** | 进行中 |
 | B2 | 数据库 | 模拟任务、买家、每一步的决定、报告都能存取 | |
 | B3a | 后端：模拟引擎（假模型） | 命令行跑出完整的结构化结果 | |
 | B3b | 后端：接口 + 前端联调 | **前端显示后端算出来的数据** | |
@@ -34,7 +34,7 @@
 
 见 `docs/design/`。包含 5 个页面：发起模拟、模拟总览、模拟买家、建议报告、飞书卡片。
 
-## F2：前端（假数据）
+## F2：前端（假数据）（已合并）
 
 **三份文档：[计划](F2_PLAN.md)（做什么、按什么顺序）· [前端规格 v2](FRONTEND_SPEC.md)（做成什么样）· [测试标准](F2_TEST_STANDARD.md)（怎么算做完）。** 要点：
 - React + TypeScript + Vite，放在 `market-sim/web/`。
@@ -45,28 +45,12 @@
 
 ## B1：知识库
 
-"知识库"指模拟要用到的所有背景资料：
-- 商品资料（`tenants/<租户>/products/`）
-- 平台规则：浏览步骤、每一步能看到哪些字段（`platforms/*.yaml`）
-- 人群分布（`persona_dimensions`）
-- 顾虑分类（`concern_topics`）
-- 租户配置
-
-它们都放在文件里，便于修改和用 git 追踪；这一步负责把它们**读进来并校验**。
-
-**任务**
-- `schemas.py` 中和知识相关的结构：Product、PlatformConfig（含 stages、persona_dimensions、concern_topics）、TenantConfig。
-- `config.py`：加载租户配置、商品、平台配置。校验失败时给出清楚的中文报错。
-- 加载现有的 `tenants/demo_company/` 和 `platforms/amazon_us.yaml`。字段不够用可以补充，但要在 PR 里说明。
-- 提供 `get_stage_view(product, stage_id)`：只返回某个环节能看到的商品字段（M3 的"不泄露后面环节信息"就靠它）。
-- `config.py` 的密钥读取支持 `*_FILE`（从文件读，优先）和环境变量两种方式；打印配置时密钥打码（SECURITY.md 第 2 节）。
-
-**验收**
-- [ ] 单元测试：样例数据全部能加载并通过校验
-- [ ] 单元测试：故意写错一个字段，报错信息能看懂
-- [ ] 单元测试：租户 A 读不到租户 B 的商品（新增一个测试用的 `tenants/test_company_b/`）
-- [ ] 单元测试：`get_stage_view(..., "reviews")` 不包含 `shipping_returns`、`checkout` 和 `internal` 的字段
-- [ ] 单元测试：同时设置 `DASHSCOPE_API_KEY_FILE` 和 `DASHSCOPE_API_KEY` 时以文件为准；打印配置时看不到完整密钥
+**三份文档：[计划](B1_PLAN.md) · [规格](B1_SPEC.md) · [测试标准](B1_TEST_STANDARD.md)。** 要点：
+- "知识库"指模拟要用到的背景资料：租户配置、商品资料、平台规则（浏览环节、每个环节能看到的字段、人群分布、顾虑分类）。都放在文件里，便于修改和用 git 追踪；这一步负责把它们**读进来、校验、按租户隔离**。
+- `schemas.py` 定义数据结构，`config.py` 提供加载函数和 `get_stage_view`（只给出某个环节能看到的商品字段），密钥支持 `*_FILE`，打印时打码。
+- 新增命令 `python -m market_sim check --tenant <租户>`：接入新公司时先跑它，写错了给出中文报错。
+- 数据文件（`tenants/`、`platforms/`）和 54 条验收测试由仓库主人编写并锁定，**全部通过才算完成**。
+- 开发者另外写至少 5 条自己的测试，并在 PR 里把 `docs/ci-workflow.yml` 原样复制成 `.github/workflows/ci.yml`。
 
 ## B2：数据库
 

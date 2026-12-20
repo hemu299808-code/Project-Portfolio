@@ -3,6 +3,8 @@
 
 tenant_id: demo_company
 company_name: 示例跨境（虚构公司）
+display_name: 演示公司        # 网页左上角显示的名字
+team_label: 产品与运营         # 网页左上角的小字：报告给哪个团队看
 
 platforms: [amazon_us]
 
@@ -68,6 +70,9 @@ simulation:
   max_personas: 50
   max_concurrency: 5
   confirm_if_cost_over_cny: 5
+
+# 飞书对话记录保留多少天，过期自动删除（SECURITY.md 第 3 节）
+chat_retention_days: 90
 
 report:
   language: zh-CN
