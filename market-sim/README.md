@@ -25,6 +25,9 @@
 | [docs/B1_PLAN.md](docs/B1_PLAN.md) | 知识库阶段计划：目标、分工、开发顺序、完成标准 | 开发 |
 | [docs/B1_SPEC.md](docs/B1_SPEC.md) | 知识库规格：数据结构、加载函数、报错规则、安全 | 开发 |
 | [docs/B1_TEST_STANDARD.md](docs/B1_TEST_STANDARD.md) | 知识库测试标准：锁定文件、54 条验收测试、通过标准 | 开发 / 验收 |
+| [docs/B2_PLAN.md](docs/B2_PLAN.md) | 数据库阶段计划：目标、交付物、开发顺序、安全边界 | 开发 |
+| [docs/B2_SPEC.md](docs/B2_SPEC.md) | 数据库规格：运行数据结构、5 张表、函数、隐私和安全规则 | 开发 |
+| [docs/B2_TEST_STANDARD.md](docs/B2_TEST_STANDARD.md) | 数据库测试标准：SQLite/PostgreSQL 验收、租户隔离、purge 和保留期 | 开发 / 验收 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |

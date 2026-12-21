@@ -10,8 +10,8 @@
 | F0 | 同类产品前端调研 | `docs/UI_RESEARCH.md` | ✅ 已合并 |
 | F1 | 设计定稿 | `docs/design/` + `docs/FRONTEND_SPEC.md` | ✅ 已定稿 |
 | F2 | 前端（假数据） | 浏览器里能点的 4 个页面 | ✅ 已合并 |
-| **B1** | **知识库** | **能加载商品资料、平台规则、人群分布、顾虑分类** | 进行中 |
-| B2 | 数据库 | 模拟任务、买家、每一步的决定、报告都能存取 | |
+| **B1** | **知识库** | **能加载商品资料、平台规则、人群分布、顾虑分类** | ✅ 已合并 |
+| B2 | 数据库 | 模拟任务、买家、每一步的决定、报告都能存取 | 已规划，待开发 |
 | B3a | 后端：模拟引擎（假模型） | 命令行跑出完整的结构化结果 | |
 | B3b | 后端：接口 + 前端联调 | **前端显示后端算出来的数据** | |
 | A1 | 接大模型 API + 质量评估 | 真实模型跑出报告，并证明结果靠谱 | |
@@ -54,9 +54,9 @@
 
 ## B2：数据库
 
-**任务**
+**三份文档：[计划](B2_PLAN.md) · [规格](B2_SPEC.md) · [测试标准](B2_TEST_STANDARD.md)。** 要点：
 - `schemas.py` 中和运行相关的结构：Persona、StageResult、SimulationRun（见 ARCHITECTURE 第 3 节）。
-- 用 **SQLAlchemy Core** 访问数据库（不用 ORM 的模型类，表结构和查询写在一个文件里，方便新手阅读），数据库地址从 `DATABASE_URL` 读取：本地默认是 SQLite，部署时用 PostgreSQL。只使用两种数据库都支持的写法。表：
+- 用 **SQLAlchemy Core** 访问数据库（不用 ORM 的模型类，表结构和查询写在一个文件里，方便新手阅读），数据库地址从 `DATABASE_URL_FILE` 或 `DATABASE_URL` 读取：本地默认是 SQLite，部署时用 PostgreSQL。只使用两种数据库都支持的写法。表：
   - `runs`：运行记录、状态、参数、对照实验改了什么、用量
   - `personas`
   - `stage_results`
@@ -64,7 +64,7 @@
   - `chat_messages`：A2 用，按 `(tenant_id, chat_id)` 存
 - 所有表都带 `tenant_id`，所有查询都必须按 `tenant_id` 过滤。
 - 模拟任务的状态（排队中 / 运行中 / 完成 / 失败）存进 `runs` 表，不只放在内存里。
-- 对话记录按租户配置的保留天数（默认 90 天）清理；提供 `python -m market_sim purge --tenant <id>`，删除某个租户的全部数据。
+- 对话记录按租户配置的保留天数（默认 90 天）清理；提供 `python -m market_sim purge --tenant <id> --yes`，删除某个租户的全部数据。没有 `--yes` 时只能预览，防止误删。
 - 在 `docs/` 下写 `DATABASE.md`：画出表之间的关系，并用大白话解释每张表。
 
 **验收**
