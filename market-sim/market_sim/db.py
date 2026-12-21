@@ -260,7 +260,13 @@ def create_db_engine(database_url: str | None = None) -> Engine:
         except OSError:
             _fail("创建 SQLite 数据目录失败")
     try:
-        engine = create_engine(url)
+        if backend == "sqlite":
+            # timeout=30：另一个连接正在写入时最多等 30 秒，而不是立刻报
+            # 「database is locked」。后端 worker 线程写进度时 API 线程也在读写，
+            # 没有这个超时就会偶发 500（B3b 联调时实际踩到过）。
+            engine = create_engine(url, connect_args={"timeout": 30})
+        else:
+            engine = create_engine(url)
     except SQLAlchemyError:
         _fail("创建数据库连接失败；请检查数据库地址")
     if backend == "sqlite":
@@ -269,6 +275,10 @@ def create_db_engine(database_url: str | None = None) -> Engine:
         def enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
+            # WAL 模式允许「一个写 + 多个读」同时进行；不写 WAL 时任何写入
+            # 都会锁整个数据库，接口读状态都要等。busy_timeout 是双保险。
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA busy_timeout=30000")
             cursor.close()
 
     return engine
