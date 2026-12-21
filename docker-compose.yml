@@ -1,0 +1,85 @@
+# 一键启动完整系统：前端 + 后端 + PostgreSQL。
+# 安全规则逐条对应 docs/SECURITY.md 第 1 节：
+# cap_drop、no-new-privileges、只读文件系统 + tmpfs、资源上限、健康检查。
+# 演示全部用 fake 模型，不需要任何真实密钥。
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      # 仅本地演示用的开发默认值；真实部署要用 secrets 文件换掉（见 SECURITY.md）。
+      POSTGRES_USER: marketsim
+      POSTGRES_PASSWORD: devonly-local-password
+      POSTGRES_DB: marketsim
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # 不映射端口到宿主机：数据库只允许容器内部网络访问（上线检查清单第 5 条）。
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketsim -d marketsim"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://marketsim:devonly-local-password@db:5432/marketsim
+      MARKET_SIM_TENANT: demo_company
+    ports:
+      # 绑 localhost：方便本机调试，又不暴露到局域网。
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # 只读文件系统下报告文件写不进去，outputs 单独挂卷（B3b 的文件副本，正式数据在数据库）。
+      - api_outputs:/app/outputs
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz',timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    cpus: 1.5
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./market-sim/web
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp
+      # nginx-unprivileged 运行时要写 pid 和临时文件。
+      - /var/cache/nginx
+      - /var/run
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  api_outputs:

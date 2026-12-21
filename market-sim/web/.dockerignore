@@ -1,0 +1,8 @@
+# 前端构建上下文（market-sim/web）：镜像里只要源码和配置，
+# node_modules 和构建产物在镜像内重新生成。
+node_modules/
+dist/
+.env
+.env.*
+test-results/
+playwright-report/
