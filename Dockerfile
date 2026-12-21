@@ -15,7 +15,10 @@ WORKDIR /app
 # editable 安装让包留在 /app，和仓库目录结构一致，知识库路径不用改代码。
 COPY market-sim/pyproject.toml market-sim/README.md ./
 COPY market-sim/market_sim ./market_sim
-RUN pip install --no-cache-dir -e .
+# 先升级打包工具链：基础镜像自带的 wheel 0.45.1 / jaraco.context 5.3.0 有 HIGH 级
+# CVE（Trivy 在 CI 里实际扫出来的），修复版已发布数月，升级是标准做法。
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel jaraco.context \
+    && pip install --no-cache-dir -e .
 
 # 知识库和提示词是只读数据，运行时按文件读取。
 COPY market-sim/tenants ./tenants
