@@ -1,11 +1,14 @@
 """命令行入口。
 
-目前提供知识库检查、租户数据删除预览/确认、过期对话清理；后续里程碑会在这里增加 run 等子命令。
+提供知识库检查、模拟运行、租户数据删除预览/确认、过期对话清理。
+所有用户输入错误统一为中文说明 + 退出码 1，不暴露 argparse 的英文 usage，
+也不打印 Traceback——这个工具的使用者是业务同事，不是 Python 开发者。
 """
 
 import argparse
 
 from market_sim.config import ConfigError, load_knowledge, load_tenant
+from market_sim.core.errors import EngineError
 from market_sim.db import (
     DatabaseError,
     cleanup_expired_chat_messages,
@@ -16,12 +19,45 @@ from market_sim.db import (
 )
 
 
+class ChineseArgumentParser(argparse.ArgumentParser):
+    """把命令行输入错误统一转成中文说明 + 退出码 1。
+
+    argparse 默认打印英文 usage 并用退出码 2 退出；对业务同事来说
+    「usage: ...」这种输出看不出自己哪里写错了。
+    """
+
+    def error(self, message):
+        print(f"命令行参数有误：{self._translate(message)}")
+        print("请检查必填参数是否齐全、参数格式是否正确。")
+        raise SystemExit(1)
+
+    @staticmethod
+    def _translate(message: str) -> str:
+        if message.startswith("the following arguments are required:"):
+            missing = message.split(":", 1)[1].strip()
+            return f"缺少必填参数 {missing}"
+        if "invalid int value" in message:
+            return "参数应该是整数，请检查 --n 或 --seed 的值"
+        if message.startswith("argument") and "invalid choice" in message:
+            return message
+        return message
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="market_sim", description="跨境电商用户决策模拟工具")
+    parser = ChineseArgumentParser(prog="market_sim", description="跨境电商用户决策模拟工具")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     check_parser = subparsers.add_parser("check", help="检查租户知识库是否填写正确")
     check_parser.add_argument("--tenant", required=True, help="租户 id，例如 demo_company")
+
+    run_parser = subparsers.add_parser("run", help="运行一次模拟（B3a 阶段只支持 fake 模型）")
+    run_parser.add_argument("--tenant", required=True, help="租户 id，例如 demo_company")
+    run_parser.add_argument("--product", required=True, help="商品 id，例如 pulppal-juicer")
+    run_parser.add_argument("--platform", required=True, help="平台 id，例如 amazon_us")
+    run_parser.add_argument("--n", type=int, default=None, help="模拟人数，默认用租户配置")
+    run_parser.add_argument("--fake-llm", action="store_true", help="使用离线假模型（B3a 必填）")
+    run_parser.add_argument("--question", default="", help="本次模拟想回答的问题")
+    run_parser.add_argument("--seed", type=int, default=None, help="随机种子；传入后结果可复现")
 
     purge_parser = subparsers.add_parser("purge", help="删除一个租户在数据库里的全部数据")
     purge_parser.add_argument("--tenant", required=True, help="租户 id，例如 demo_company")
@@ -45,6 +81,37 @@ def run_check(tenant_id: str) -> int:
     print(f"平台：{'、'.join(knowledge.platforms)}")
     print(f"商品：{'、'.join(knowledge.products) if knowledge.products else '无'}")
     print("全部通过校验")
+    return 0
+
+
+def run_simulation_command(args) -> int:
+    if not args.fake_llm:
+        print("B3a 阶段必须加 --fake-llm 使用离线假模型；真实模型接入要到后面的阶段。")
+        return 1
+    # 延迟导入：check/purge 这些轻命令不需要加载引擎。
+    from market_sim.core.pipeline import run_simulation
+
+    try:
+        run = run_simulation(
+            args.tenant,
+            args.product,
+            args.platform,
+            args.n,
+            question=args.question,
+            seed=args.seed,
+            fake_llm=args.fake_llm,
+        )
+    except (ConfigError, DatabaseError, EngineError) as exc:
+        print(exc)
+        return 1
+
+    valid = len(run.stats.get("valid_persona_ids", []))
+    print(f"运行完成：{run.run_id}")
+    print(f"购买人数：{run.stats.get('purchased', 0)}/{valid}（有效人数）")
+    print(f"平均购买意愿：{run.stats.get('avg_purchase_intent', 0)}")
+    print("数据库保存状态：已保存")
+    print(f"报告 Markdown：outputs/{args.tenant}/{run.run_id}/report.md")
+    print(f"前端 JSON：outputs/{args.tenant}/{run.run_id}/run_view.json")
     return 0
 
 
@@ -88,6 +155,8 @@ def main() -> int:
     args = build_parser().parse_args()
     if args.command == "check":
         return run_check(args.tenant)
+    if args.command == "run":
+        return run_simulation_command(args)
     if args.command == "purge":
         return run_purge(args.tenant, args.yes)
     if args.command == "cleanup-chat":

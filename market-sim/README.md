@@ -32,6 +32,7 @@
 | [docs/B3A_SPEC.md](docs/B3A_SPEC.md) | 模拟引擎规格：fake client、抽样、并发、统计、报告、pipeline | 开发 |
 | [docs/B3A_TEST_STANDARD.md](docs/B3A_TEST_STANDARD.md) | 模拟引擎测试标准：至少 58 条验收测试、数据合同一致性和 CI 通过标准 | 开发 / 验收 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
+| [docs/ENGINE.md](docs/ENGINE.md) | **模拟引擎说明**：流水线怎么跑、每个文件负责什么、失败怎么排查 | 开发 / 排查问题 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |
@@ -79,6 +80,17 @@ python -m market_sim purge --tenant demo_company          # 只预览，不删�
 python -m market_sim purge --tenant demo_company --yes    # 确认删除
 python -m market_sim cleanup-chat --tenant demo_company   # 清理过期对话
 ```
+
+
+## 模拟引擎（B3a）
+
+用离线假模型完整跑通「生成买家 → 逐环节模拟 → 统计 → 分析 → 报告」流水线，不联网、不花钱、结果可复现：
+
+```powershell
+python -m market_sim run --tenant demo_company --product pulppal-juicer --platform amazon_us --n 20 --fake-llm --seed 42
+```
+
+报告写到 `outputs/demo_company/<run_id>/`（report.md 给人看，run_view.json 给前端用），同时存入数据库。原理和排查指南见 [docs/ENGINE.md](docs/ENGINE.md)。
 
 ## 核心设计（30 秒版）
 
