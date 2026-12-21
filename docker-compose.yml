@@ -68,6 +68,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      # nginx-unprivileged 是 alpine 底，自带 busybox wget。
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     read_only: true
