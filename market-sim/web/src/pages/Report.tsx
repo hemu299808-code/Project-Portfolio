@@ -84,7 +84,7 @@ function ReportContent({ run }: { run: SimulationRunView }) {
     <>
       <div className="page-head">
         <div className="crumb">{run.product.name} / {run.run_label} / 建议报告</div>
-        <div className="title-row"><SampleTag /><h1>建议报告</h1></div>
+        <div className="title-row">{run.is_sample_data && <SampleTag />}<h1>建议报告</h1></div>
         <div className="button-row"><DisabledFutureButtons /></div>
       </div>
       <div className="tabs" role="tablist">

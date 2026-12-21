@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
-import { getTenant, listRuns } from '../api'
+import { getTenant, isMockMode, listRuns } from '../api'
 import type { RunSummary, Tenant } from '../types'
 
 export function SampleTag() {
@@ -8,6 +8,16 @@ export function SampleTag() {
 }
 
 export function DisabledFutureButtons() {
+  const { runId } = useParams()
+  // 假数据模式下没有后端，按钮必须保持灰的（锁定的 e2e 测试断言的就是这个行为）；
+  // 真后端模式下「导出 Markdown」可用，直接用链接下载，浏览器自带下载管理。
+  // 「发送到飞书」两种模式都灰——那是 A2 的事。
+  if (!isMockMode && runId) {
+    return <>
+      <a className="secondary" href={`/api/runs/${runId}/report.md`} download={`${runId}.md`}>导出 Markdown</a>
+      <button className="secondary" disabled title="接入后端后可用">发送到飞书</button>
+    </>
+  }
   return <>
     <button className="secondary" disabled title="接入后端后可用">导出 Markdown</button>
     <button className="secondary" disabled title="接入后端后可用">发送到飞书</button>
