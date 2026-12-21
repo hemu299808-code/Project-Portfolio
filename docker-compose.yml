@@ -20,6 +20,11 @@ services:
       timeout: 3s
       retries: 12
     cap_drop: [ALL]
+    # postgres 官方入口脚本的最低能力需求（CI 冒烟实际验证过缺了起不来）：
+    # 入口先以 root 把数据目录 chown 给 postgres（CHOWN/DAC_OVERRIDE/FOWNER），
+    # 再用 gosu 降权成 postgres（SETUID/SETGID）。降权后 postgres 以普通用户运行，
+    # no-new-privileges 保证它无法重新提权——真正的运行进程仍然没有任何特权。
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     security_opt: [no-new-privileges:true]
     read_only: true
     tmpfs:
