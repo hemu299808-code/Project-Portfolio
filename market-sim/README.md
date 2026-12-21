@@ -31,6 +31,9 @@
 | [docs/B3A_PLAN.md](docs/B3A_PLAN.md) | 模拟引擎阶段计划：fake 流水线目标、交付物、开发顺序 | 开发 |
 | [docs/B3A_SPEC.md](docs/B3A_SPEC.md) | 模拟引擎规格：fake client、抽样、并发、统计、报告、pipeline | 开发 |
 | [docs/B3A_TEST_STANDARD.md](docs/B3A_TEST_STANDARD.md) | 模拟引擎测试标准：至少 58 条验收测试、数据合同一致性和 CI 通过标准 | 开发 / 验收 |
+| [docs/B3B_PLAN.md](docs/B3B_PLAN.md) | 接口与联调阶段计划：FastAPI + 容器化目标、范围、顺序 | 开发 |
+| [docs/B3B_SPEC.md](docs/B3B_SPEC.md) | 接口与联调规格：API 设计、后台任务、前端开关、Docker、CI | 开发 |
+| [docs/B3B_TEST_STANDARD.md](docs/B3B_TEST_STANDARD.md) | 接口与联调测试标准：至少 41 条验收测试、compose 冒烟和 Trivy 标准 | 开发 / 验收 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/ENGINE.md](docs/ENGINE.md) | **模拟引擎说明**：流水线怎么跑、每个文件负责什么、失败怎么排查 | 开发 / 排查问题 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
