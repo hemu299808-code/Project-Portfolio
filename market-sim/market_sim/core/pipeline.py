@@ -120,7 +120,11 @@ def run_simulation(
 
         journeys, errors = asyncio.run(
             simulate_all(
-                personas, product, platform, llm_client, settings.max_concurrency,
+                personas,
+                product,
+                platform,
+                llm_client,
+                settings.max_concurrency,
                 progress_callback=progress_callback,
             )
         )

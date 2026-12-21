@@ -89,7 +89,11 @@ def create_app(tenant_id=None, database_url=None):
     @app.get("/api/products")
     def get_products():
         return [
-            {"id": product.product_id, "name": product.name, "price_usd": product.search_card.price_usd}
+            {
+                "id": product.product_id,
+                "name": product.name,
+                "price_usd": product.search_card.price_usd,
+            }
             for product in knowledge.products.values()
         ]
 

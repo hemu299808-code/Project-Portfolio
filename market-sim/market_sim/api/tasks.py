@@ -13,9 +13,8 @@ import threading
 
 from market_sim.core.errors import EngineError
 from market_sim.core.pipeline import make_run_id, run_simulation
-from market_sim.db import save_run, update_run_status
+from market_sim.db import save_run, update_run_status, utc_now
 from market_sim.schemas import SimulationRun
-from market_sim.db import utc_now
 
 
 class RunQueue:
