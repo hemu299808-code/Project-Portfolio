@@ -76,7 +76,7 @@
 
 ## B3a：后端：模拟引擎（假模型）
 
-**三份文档：[计划](B3A_PLAN.md) · [规格](B3A_SPEC.md) · [测试标准](B3A_TEST_STANDARD.md)。** 当前状态：已规划，待开发。
+**三份文档：[计划](B3A_PLAN.md) · [规格](B3A_SPEC.md) · [测试标准](B3A_TEST_STANDARD.md)。** 当前状态：已实现，使用说明见 [ENGINE.md](ENGINE.md)。
 
 把原来的人设生成、购物模拟、统计和报告串起来。**这一阶段全部用假模型（fake LLM client）**，假模型按规则返回合法的 JSON。
 

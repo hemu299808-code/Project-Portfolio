@@ -2,7 +2,7 @@
 用途：core/simulate.py —— 单个人设逐环节模拟（同一段多轮对话）
 模型档案：simulate
 变量（系统提示词）：{{platform_name}} {{persona_json}} {{concern_topics}} {{market_context}}
-变量（环节消息）：{{stage_index}} {{stage_total}} {{stage_name}} {{stage_description}} {{stage_data}} {{last_stage_note}}
+变量（环节消息）：{{stage_index}} {{stage_total}} {{stage_id}} {{stage_name}} {{stage_description}} {{stage_data}} {{last_stage_note}}
   其中 last_stage_note 由代码填：最后一个环节填「这是最后一步：continue 表示你**下单购买**，leave 表示放弃购买。」，其他环节填空字符串。
 输出：每轮一个 StageResult JSON，字段见 docs/ARCHITECTURE.md 3.3
 -->
@@ -52,6 +52,7 @@
 # 环节消息（每个环节发送一次）
 
 【第 {{stage_index}}/{{stage_total}} 步：{{stage_name}}】
+stage_id：{{stage_id}}
 {{stage_description}}
 
 <product_data>
