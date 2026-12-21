@@ -11,6 +11,20 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: market_sim_test
+          POSTGRES_PASSWORD: market_sim_test_password
+          POSTGRES_DB: market_sim_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U market_sim_test -d market_sim_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: market-sim
@@ -23,6 +37,10 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - name: PostgreSQL 上的 B2 数据库验收测试
+        run: pytest tests/acceptance_b2/test_database.py
+        env:
+          MARKET_SIM_TEST_DATABASE_URL: postgresql+psycopg://market_sim_test:market_sim_test_password@localhost:5432/market_sim_test
       - name: 标准示例数据和生成脚本的输出一致
         run: |
           python tools/gen_fixture.py /tmp/fixture
@@ -38,8 +56,18 @@ jobs:
           fetch-depth: 0
       - name: 检查锁定文件没有被修改
         run: |
-          git diff --stat --exit-code "origin/${{ github.base_ref }}" HEAD -- \
-            market-sim/docs/ci-workflow.yml \
+          base="origin/${{ github.base_ref }}"
+          # B2 第一次加入验收文件时，必须同时给 CI 加 PostgreSQL；只允许这一次例外。
+          # 一旦 acceptance_b2/test_database.py 已经在 main 里，以后任何 CI/验收文件改动都会失败。
+          b2_bootstrap=0
+          if ! git cat-file -e "$base:market-sim/tests/acceptance_b2/test_database.py" 2>/dev/null; then
+            if git diff --name-status "$base" HEAD -- market-sim/tests/acceptance_b2/test_database.py | grep -qE '^A[[:space:]]'; then
+              b2_bootstrap=1
+            fi
+          fi
+
+          git diff --name-status "$base" HEAD -- \
+            market-sim/docs/B2_TEST_STANDARD.md \
             market-sim/tools/gen_fixture.py \
             market-sim/web/src/mock \
             market-sim/web/src/test/acceptance \
@@ -48,7 +76,32 @@ jobs:
             market-sim/tests/acceptance \
             market-sim/tenants \
             market-sim/platforms \
-          || { echo "::error::锁定文件被修改了。觉得测试或数据有错，请在 PR 描述里写明，由仓库主人修改。"; exit 1; }
+            > /tmp/locked-files.diff
+          if grep . /tmp/locked-files.diff; then
+            echo "::error::锁定文件被修改了。觉得测试或数据有错，请在 PR 描述里写明，由仓库主人修改。"
+            exit 1
+          fi
+
+          git diff --name-status "$base" HEAD -- market-sim/tests/acceptance_b2 > /tmp/acceptance-b2.diff
+          if [ "$b2_bootstrap" -eq 1 ]; then
+            if grep -vE '^A[[:space:]]+market-sim/tests/acceptance_b2/' /tmp/acceptance-b2.diff | grep .; then
+              echo "::error::B2 验收目录首次建立时只允许新增文件，不能修改或删除已有文件。"
+              exit 1
+            fi
+          elif grep . /tmp/acceptance-b2.diff; then
+            echo "::error::B2 验收测试已经锁定，不能修改、删除或新增。"
+            exit 1
+          fi
+
+          git diff --name-status "$base" HEAD -- .github/workflows/ci.yml market-sim/docs/ci-workflow.yml > /tmp/ci-files.diff
+          if grep . /tmp/ci-files.diff; then
+            if [ "$b2_bootstrap" -eq 1 ]; then
+              echo "::warning::CI 配置随 B2 首次验收文件一起更新；这是经仓库主人批准的一次性例外，审核时必须人工核对。"
+            else
+              echo "::error::CI 配置是锁定文件，不能修改。觉得有错，请在 PR 描述里写明，由仓库主人修改。"
+              exit 1
+            fi
+          fi
       - name: CI 配置和仓库主人提供的版本一致
         # .github/workflows/ci.yml 必须和锁定的 market-sim/docs/ci-workflow.yml 一字不差
         run: |

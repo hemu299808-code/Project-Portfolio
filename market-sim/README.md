@@ -28,6 +28,7 @@
 | [docs/B2_PLAN.md](docs/B2_PLAN.md) | 数据库阶段计划：目标、交付物、开发顺序、安全边界 | 开发 |
 | [docs/B2_SPEC.md](docs/B2_SPEC.md) | 数据库规格：运行数据结构、5 张表、函数、隐私和安全规则 | 开发 |
 | [docs/B2_TEST_STANDARD.md](docs/B2_TEST_STANDARD.md) | 数据库测试标准：SQLite/PostgreSQL 验收、租户隔离、purge 和保留期 | 开发 / 验收 |
+| [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |
@@ -65,6 +66,16 @@ python -m market_sim check --tenant demo_company
 ```
 
 检查通过时会列出租户、平台和商品，并输出「全部通过校验」；配置写错时会用中文指出具体文件和字段。
+
+## 数据库（B2）
+
+本地默认使用 SQLite（`outputs/market_sim.db`），部署时用 PostgreSQL。数据库地址从 `DATABASE_URL_FILE` 或 `DATABASE_URL` 读取，不要写进代码。表结构、租户隔离、保留期和删除命令见 [docs/DATABASE.md](docs/DATABASE.md)。
+
+```powershell
+python -m market_sim purge --tenant demo_company          # 只预览，不删除
+python -m market_sim purge --tenant demo_company --yes    # 确认删除
+python -m market_sim cleanup-chat --tenant demo_company   # 清理过期对话
+```
 
 ## 核心设计（30 秒版）
 
