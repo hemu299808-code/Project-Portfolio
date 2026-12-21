@@ -20,6 +20,11 @@ COPY market-sim/market_sim ./market_sim
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel jaraco.context \
     && pip install --no-cache-dir -e .
 
+# CPython 的 ensurepip 里捆着一份旧版 setuptools/pip 的 wheel 安装包（只有「在容器里
+# 创建 venv」才会用到），pip upgrade 碰不到它，但漏洞扫描会扫出里面的旧版本
+#（Trivy 在 CI 里实际扫出了 setuptools 70.3.0 的 HIGH CVE）。运行容器不需要建 venv，删掉。
+RUN rm -f /usr/local/lib/python3*/ensurepip/_bundled/*.whl
+
 # 知识库和提示词是只读数据，运行时按文件读取。
 COPY market-sim/tenants ./tenants
 COPY market-sim/platforms ./platforms
