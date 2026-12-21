@@ -28,6 +28,9 @@
 | [docs/B2_PLAN.md](docs/B2_PLAN.md) | 数据库阶段计划：目标、交付物、开发顺序、安全边界 | 开发 |
 | [docs/B2_SPEC.md](docs/B2_SPEC.md) | 数据库规格：运行数据结构、5 张表、函数、隐私和安全规则 | 开发 |
 | [docs/B2_TEST_STANDARD.md](docs/B2_TEST_STANDARD.md) | 数据库测试标准：SQLite/PostgreSQL 验收、租户隔离、purge 和保留期 | 开发 / 验收 |
+| [docs/B3A_PLAN.md](docs/B3A_PLAN.md) | 模拟引擎阶段计划：fake 流水线目标、交付物、开发顺序 | 开发 |
+| [docs/B3A_SPEC.md](docs/B3A_SPEC.md) | 模拟引擎规格：fake client、抽样、并发、统计、报告、pipeline | 开发 |
+| [docs/B3A_TEST_STANDARD.md](docs/B3A_TEST_STANDARD.md) | 模拟引擎测试标准：至少 58 条验收测试、数据合同一致性和 CI 通过标准 | 开发 / 验收 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
