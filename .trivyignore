@@ -1,0 +1,13 @@
+# Trivy 豁免清单。每一条都必须写清楚：为什么报、为什么实际上是误报、依据是什么。
+# 对应 docs/B3B_TEST_STANDARD.md「Trivy 无未豁免的 HIGH/CRITICAL」——豁免可以，但要经得起审。
+
+# CVE-2025-47273（setuptools 路径穿越，fixed in 78.1.1）——误报，理由：
+# 1. 镜像里真实安装的 setuptools 是 84.2.1（高于修复版 78.1.1），pip install --upgrade 已验证。
+# 2. 报告里的 70.3.0 不是任何真实文件：全文件系统 find 找不到（CI 构建日志验证过）。
+#    它来自 pip 26.x 自带的 pip/_vendor/bom.cdx.json——pip 描述自己 vendored 依赖的 SBOM，
+#    trivy 把 SBOM 元数据当成了已安装包（上游已知问题：aquasecurity/trivy discussion #11031/#11259）。
+# 3. 漏洞代码根本不在镜像里：CVE 在 setuptools/package_index.py，而 pip 只 vendor 了
+#    pkg_resources（不含 package_index.py）；运行容器里 pip 本身也不会执行。
+# 注意：trivy 的豁免按 CVE 号全局生效。如果以后有人把真实 setuptools 降级到 78.1.1 以下，
+# 这条豁免会盖住真问题——升级依赖时应该顺手检查这里。
+CVE-2025-47273
