@@ -27,8 +27,17 @@ def latest_original_rate() -> dict:
     engine = create_db_engine()
     init_db(engine)
     for run in list_runs(engine, "demo_company"):
-        report = load_report(engine, "demo_company", run["run_id"])
+        # 测试台架的 fake 运行（n=1/2/3）也会进这个库——它们不是真实行为的证据。
+        # 真实的评估运行都是 n=20，用 10 作为分界，宁可漏掉也不拿赝品。
+        if (run.get("n_personas") or 0) < 10:
+            continue
+        try:
+            report = load_report(engine, "demo_company", run["run_id"])
+        except Exception:  # noqa: BLE001 —— 还在跑的 run 没有报告，跳过
+            continue
         s = report["structured"]
+        if not s.get("n_personas"):
+            continue  # running 状态的最小记录，还没有统计
         # 降级版价格不是 39.99，跳过——它不是「原版」证据。
         if s["product"].get("price_usd") != 39.99:
             continue
