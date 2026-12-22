@@ -77,12 +77,16 @@ class RealClient(LLMClient):
 
 
 def build_real_client(
-    use: str, tenant_id: str = "demo_company", timeout_seconds: float = 120.0
+    use: str, tenant_id: str = "demo_company", timeout_seconds: float = 300.0
 ) -> RealClient:
     """从租户配置和环境变量装配真实客户端。
 
     use：persona / shopper / analysis（决定思考模式默认值）。
     密钥缺失：中文报错，绝不泄露密钥值。
+
+    timeout 默认 300 秒：免费档模型生成速度慢（约 20~30 token/秒），
+    人设批次一次要写 20 个人的细节，120 秒实测超时。
+    超时只是上限，正常调用多快就多快返回，不受影响。
     """
     try:
         settings = resolve_llm_settings(purpose=_purpose_of(use), tenant_id=tenant_id)

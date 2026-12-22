@@ -141,8 +141,12 @@ def generate_personas(platform, product, n, seed, llm_client) -> list[Persona]:
         if seen != set(skeleton_by_id):
             raise ValueError("人设 id 没有和骨架一一对应")
 
+    # max_tokens 按人数缩放：实测 3 个人设约 684 token 输出（含 JSON 结构），
+    # 写死 4096 时 n=20 会在 JSON 中途被截断，重试多少次都是坏 JSON。
+    # 每人按 350 预留（含余量），8192 封顶（厂商输出上限）。
+    scaled_max_tokens = min(8192, 1024 + n * 350)
     result = chat_json(
-        llm_client, messages, _PersonaBatch, validate=validate_batch, max_tokens=4096
+        llm_client, messages, _PersonaBatch, validate=validate_batch, max_tokens=scaled_max_tokens
     )
 
     personas = []
