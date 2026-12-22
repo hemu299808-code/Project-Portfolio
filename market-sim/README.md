@@ -34,6 +34,9 @@
 | [docs/B3B_PLAN.md](docs/B3B_PLAN.md) | 接口与联调阶段计划：FastAPI + 容器化目标、范围、顺序 | 开发 |
 | [docs/B3B_SPEC.md](docs/B3B_SPEC.md) | 接口与联调规格：API 设计、后台任务、前端开关、Docker、CI | 开发 |
 | [docs/B3B_TEST_STANDARD.md](docs/B3B_TEST_STANDARD.md) | 接口与联调测试标准：至少 41 条验收测试、compose 冒烟和 Trivy 标准 | 开发 / 验收 |
+| [docs/A1_PLAN.md](docs/A1_PLAN.md) | 真实模型阶段计划：接入目标、范围、花费控制纪律 | 开发 |
+| [docs/A1_SPEC.md](docs/A1_SPEC.md) | 真实模型规格：客户端装配、思考模式、用量记账、评估台架 | 开发 |
+| [docs/A1_TEST_STANDARD.md](docs/A1_TEST_STANDARD.md) | 真实模型测试标准：离线验收 + 手动真实验证 + 费用同意流程 | 开发 / 验收 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/ENGINE.md](docs/ENGINE.md) | **模拟引擎说明**：流水线怎么跑、每个文件负责什么、失败怎么排查 | 开发 / 排查问题 |
 | [docs/API.md](docs/API.md) | **后端接口说明**：8 个端点、错误形状、并发和重启语义、手动验证步骤 | 开发 / 联调 |

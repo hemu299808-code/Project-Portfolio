@@ -123,6 +123,8 @@
 
 ## A1：接大模型 API + 质量评估
 
+**三份文档：[计划](A1_PLAN.md) · [规格](A1_SPEC.md) · [测试标准](A1_TEST_STANDARD.md)。** 当前状态：已规划，待开发。
+
 **任务**
 1. 把假模型换成真模型（`llm/client.py` 增加 `chat_json()`：JSON 模式、pydantic 校验、重试、用量记录）。每个用途单独配置是否开启思考模式：人设生成和购物模拟默认关闭。对比开和关的 token 用量，写进 PR。
 2. `--n 20` 真实运行一次，报告提交到 `docs/examples/pulppal_amazon_us_n20.md`。写一个检查函数：从解读文字里提取数字，和 stats 比对，对不上的给出警告。
