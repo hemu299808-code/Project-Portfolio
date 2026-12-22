@@ -37,6 +37,12 @@ def build_result_card(report: dict[str, Any], report_url: str, cost_cny: float |
     elements: list[dict] = []
 
     # 第一屏：下单率 + 流失最多环节（对照设计稿的两栏）
+    # funnel 里的 stage 是英文 id（如 reviews），中文名在 stages 列表里，先建翻译表
+    stage_labels = {
+        stage.get("id"): stage.get("label")
+        for stage in (report.get("stages") or [])
+        if isinstance(stage, dict)
+    }
     funnel = report.get("funnel") or []
     worst_stage = ""
     if funnel:
@@ -46,7 +52,8 @@ def build_result_card(report: dict[str, Any], report_url: str, cost_cny: float |
             default=None,
         )
         if worst:
-            worst_stage = worst.get("stage_label") or worst.get("stage", "")
+            stage_id = worst.get("stage", "")
+            worst_stage = worst.get("stage_label") or stage_labels.get(stage_id) or stage_id
     metric_fields = [
         {
             "is_short": True,
@@ -86,8 +93,8 @@ def build_result_card(report: dict[str, Any], report_url: str, cost_cny: float |
         top = concerns[:3]
         parts = []
         for item in top:
-            label = item.get("topic_label") or item.get("topic", "")
-            count = item.get("count", 0)
+            label = item.get("label") or item.get("topic_label") or item.get("topic", "")
+            count = item.get("mentions", item.get("count", 0))
             parts.append(f"{label} {count} 位")
         elements.append(
             {
@@ -101,11 +108,23 @@ def build_result_card(report: dict[str, Any], report_url: str, cost_cny: float |
 
     # 先改这 3 件事（取建议前 3 条，各截 40 字）
     recommendations = report.get("recommendations") or []
+    if isinstance(recommendations, dict):
+        # 真实 API 形状：{"product": [...], "ops": [...]}，按 priority 合并排序
+        merged = []
+        for group in ("product", "ops"):
+            for item in recommendations.get(group) or []:
+                if isinstance(item, dict):
+                    merged.append(item)
+        merged.sort(key=lambda item: item.get("priority", 99))
+        recommendations = merged
     if recommendations:
         lines = []
         marks = ["①", "②", "③"]
         for index, item in enumerate(recommendations[:3]):
-            text = item.get("text") if isinstance(item, dict) else str(item)
+            if isinstance(item, dict):
+                text = item.get("title") or item.get("text") or ""
+            else:
+                text = str(item)
             lines.append(f"{marks[index]} {_truncate(str(text or ''), 40)}")
         elements.append(
             {

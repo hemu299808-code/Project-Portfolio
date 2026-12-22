@@ -36,13 +36,28 @@ class RunWatcher:
     「报告不由你来发」的实现侧。
     """
 
-    def __init__(self, api_base: str, on_card: Callable[[str, dict, str], None]):
+    def __init__(
+        self,
+        api_base: str,
+        on_card: Callable[[str, dict, str], None],
+        getter=None,
+        poll_interval: float = POLL_INTERVAL_SECONDS,
+    ):
         self.api_base = api_base.rstrip("/")
         # on_card(chat_id, card, fallback_text)：通道负责把卡片发出去
         self._on_card = on_card
+        # getter/poll_interval 可注入：生产用 urllib 真打、15 秒一轮；
+        # 测试喂 TestClient 的 get、零点几秒一轮——否则一个验收测试要等 15 秒。
+        self._getter = getter
+        self._poll_interval = poll_interval
         self._watches: list[dict] = []
         self._lock = threading.Lock()
         self._thread: threading.Thread | None = None
+
+    def _api_get(self, path: str) -> dict:
+        if self._getter is not None:
+            return self._getter(path)
+        return api_get(self.api_base, path)
 
     def watch(self, run_id: str, chat_id: str) -> None:
         with self._lock:
@@ -70,14 +85,27 @@ class RunWatcher:
                     return  # 没东西可盯就退出，下次 watch 再启动
                 batch = list(self._watches)
             for watch in batch:
-                self._check(watch)
+                try:
+                    self._check(watch)
+                except Exception:
+                    # 单次异常（如报告形状和卡片模板对不上）不能杀掉整个 watcher 线程——
+                    # 否则其他正在盯的运行永远收不到推送。降级成纯文本通知并标记完成。
+                    try:
+                        self._on_card(
+                            watch["chat_id"],
+                            {},
+                            "模拟已完成，但结果卡片渲染异常，请打开网页版查看报告。",
+                        )
+                    except Exception:
+                        pass
+                    watch["done"] = True
                 self._pop_finished()
-            time.sleep(POLL_INTERVAL_SECONDS)
+            time.sleep(self._poll_interval)
 
     def _check(self, watch: dict) -> None:
         run_id = watch["run_id"]
         try:
-            status = api_get(self.api_base, f"/api/runs/{run_id}/status")
+            status = self._api_get(f"/api/runs/{run_id}/status")
         except (urllib.error.URLError, OSError, json.JSONDecodeError):
             return  # 网络抖动不算死，下轮再看
         state = status.get("status")
@@ -96,7 +124,7 @@ class RunWatcher:
     def _deliver(self, watch: dict) -> None:
         run_id = watch["run_id"]
         try:
-            report = api_get(self.api_base, f"/api/runs/{run_id}")
+            report = self._api_get(f"/api/runs/{run_id}")
         except (urllib.error.URLError, OSError, json.JSONDecodeError):
             self._on_card(watch["chat_id"], {}, f"模拟完成了，但取报告失败。运行 ID：{run_id}")
             return
