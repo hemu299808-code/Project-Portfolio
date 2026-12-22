@@ -18,6 +18,10 @@ from market_sim.llm.prompts import load_prompt_sections, render_prompt
 MAX_ROUNDS = 6
 HISTORY_LIMIT = 20
 
+# 这两个工具的返回里是商品资料——外部内容。按 ARCHITECTURE 第 9 节包
+# <product_data> 标签：防商品文案里埋的指令被模型当成系统命令（提示词注入防线）。
+PRODUCT_DATA_TOOLS = {"list_products", "get_product"}
+
 FALLBACK_TEXT = "这个问题我处理不了：步骤太多了。能换个说法，或者拆开问吗？"
 ERROR_TEXT = "我这边出了点问题，没能理解你的意思。请稍后再试一次。"
 
@@ -93,11 +97,14 @@ def run_agent_turn(
             )
             for call in result.tool_calls:
                 output = tools.execute(call.name, call.arguments)
+                content = json.dumps(output, ensure_ascii=False)
+                if call.name in PRODUCT_DATA_TOOLS:
+                    content = f"<product_data>\n{content}\n</product_data>"
                 messages.append(
                     {
                         "role": "tool",
                         "tool_call_id": call.id,
-                        "content": json.dumps(output, ensure_ascii=False),
+                        "content": content,
                     }
                 )
     except EngineError as exc:

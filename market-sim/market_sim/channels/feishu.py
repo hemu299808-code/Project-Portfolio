@@ -166,7 +166,10 @@ def run_feishu_bot(tenant_id: str, api_base: str, llm_client, engine) -> int:
 
     import lark_oapi as lark
 
+    from market_sim.channels.cli import cleanup_expired_chats
+
     app_id, app_secret = load_feishu_credentials()
+    cleanup_expired_chats(tenant_id, engine)
 
     # 先建发送函数，再建 bot（bot 的 on_card 要用）
     client = (
