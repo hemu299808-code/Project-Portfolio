@@ -38,10 +38,13 @@ class LLMClient:
         *,
         max_tokens: int | None = 256,
         temperature: float | None = None,
+        extra_body: dict[str, Any] | None = None,
     ) -> ChatResult:
         """发送一组消息并返回文本结果。
 
         temperature 默认不传，因为不同厂商对默认值和取值范围的规定不一样。
+        extra_body 是厂商私有参数的通道（例如阿里百炼的思考模式开关），
+        原样合并进请求体——client 不理解也不校验这些参数。
         """
 
         request: dict[str, Any] = {
@@ -52,6 +55,10 @@ class LLMClient:
             request["max_tokens"] = max_tokens
         if temperature is not None:
             request["temperature"] = temperature
+        if extra_body:
+            # OpenAI SDK 的官方机制：extra_body 里的键原样合并进请求 JSON。
+            # 直接塞进 kwargs 会被 SDK 以「未知参数」拒绝。
+            request["extra_body"] = extra_body
 
         response = self._client.chat.completions.create(**request)
         message = response.choices[0].message
