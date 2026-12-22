@@ -154,9 +154,21 @@ def fake_server():
     server.stop()
 
 
+@pytest.fixture(autouse=True)
+def fake_api_keys(monkeypatch):
+    """整个文件共用：装配层要求密钥存在，但假服务器不校验，给个假值。
+
+    为什么必须这样做：CI 上没有 .env。不设置的话，测试能否通过取决于
+    本机有没有真密钥——这是环境依赖，同一个测试本地绿 CI 红。
+    故意测「密钥缺失」的用例（test_01）会在测试里置空，覆盖这里的默认值。
+    """
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-fake-key")
+    monkeypatch.setenv("SILICONFLOW_API_KEY", "test-fake-key")
+
+
 @pytest.fixture()
 def real_settings(fake_server, monkeypatch):
-    """指向假服务器的真实装配：密钥用假值，绝不联网。"""
+    """指向假服务器的真实装配：密钥用假值（autouse fixture），绝不联网。"""
     monkeypatch.setenv("LLM_BASE_URL", fake_server.url())
     monkeypatch.setenv("LLM_MODEL", "test-model")
     return fake_server
