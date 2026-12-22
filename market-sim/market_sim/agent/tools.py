@@ -20,9 +20,15 @@ class AgentTools:
     schemas 给模型看（不含 tenant_id），execute 真正执行。
     """
 
-    def __init__(self, tenant_id: str, api_base: str):
+    def __init__(self, tenant_id: str, api_base: str, on_run_started=None, poster=None):
         self.tenant_id = tenant_id
         self.api_base = api_base.rstrip("/")
+        # 发起成功时的回调（参数是 run_id）：通道层靠它注册完成推送。
+        # 智能体循环本身不知道也不关心谁在等结果。
+        self._on_run_started = on_run_started
+        # HTTP 传输层可注入：生产用 urllib 真打，测试喂 TestClient 的 post——
+        # 路由、校验、队列全是真跑，只省掉 TCP 那一层（测试不需要开端口）。
+        self._poster = poster or _urllib_poster
 
     @property
     def schemas(self) -> list[dict[str, Any]]:
@@ -210,45 +216,56 @@ class AgentTools:
             return {"error": "对照实验暂未开放，请把 overrides 去掉再试", "refused": True}
         product_id = str(args.get("product_id") or "")
         platform = str(args.get("platform") or "")
-        body = json.dumps(
-            {
-                "product_id": product_id,
-                "platform_id": platform,
-                "n_personas": n,
-                "questions": [],
-                "compare": None,
-            }
-        ).encode("utf-8")
-        request = urllib.request.Request(
-            f"{self.api_base}/api/runs",
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
+        payload = {
+            "product_id": product_id,
+            "platform_id": platform,
+            "n_personas": n,
+            "questions": [],
+            "compare": None,
+        }
         try:
-            with urllib.request.urlopen(request, timeout=15) as response:
-                data = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            # API 的中文 400 是最有信息量的错误，原样转给模型。
-            try:
-                detail = json.loads(exc.read().decode("utf-8")).get("detail", str(exc))
-            except Exception:  # noqa: BLE001 —— 解析不出来就用状态码
-                detail = f"状态码 {exc.code}"
-            return {"error": f"发起失败：{detail}", "refused": True}
+            status, data = self._poster(f"{self.api_base}/api/runs", payload)
         except (urllib.error.URLError, OSError):
             return {
                 "error": "连不上模拟服务：请确认 API 服务已启动"
                 f"（{self.api_base}）。模拟没有发起。",
                 "refused": True,
             }
+        if status != 200:
+            # API 的中文 400 是最有信息量的错误，原样转给模型。
+            if isinstance(data, dict):
+                detail = data.get("detail", f"状态码 {status}")
+            else:
+                detail = f"状态码 {status}"
+            return {"error": f"发起失败：{detail}", "refused": True}
+        run_id = data.get("run_id", "")
+        if run_id and self._on_run_started is not None:
+            self._on_run_started(run_id)
         return {
-            "run_id": data.get("run_id", ""),
+            "run_id": run_id,
             "started": True,
             "note": "模拟已在后台开始，完成后系统会自动推送报告，不用你催",
         }
 
 
-def build_tools(tenant_id: str, api_base: str) -> AgentTools:
+def _urllib_poster(url: str, payload: dict) -> tuple[int, dict]:
+    """生产传输层：urllib 真打 HTTP。返回 (状态码, 响应 JSON)。"""
+
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(
+        url, data=body, headers={"Content-Type": "application/json"}, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return 200, json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        try:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+        except Exception:  # noqa: BLE001 —— 响应不是 JSON 就只给状态码
+            return exc.code, {}
+
+
+def build_tools(tenant_id: str, api_base: str, on_run_started=None, poster=None) -> AgentTools:
     """构造绑定租户的工具集——tenant_id 在这里注入，不经过模型。"""
 
-    return AgentTools(tenant_id, api_base)
+    return AgentTools(tenant_id, api_base, on_run_started=on_run_started, poster=poster)
