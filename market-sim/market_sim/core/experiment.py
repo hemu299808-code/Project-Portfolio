@@ -145,7 +145,10 @@ def execute_experiment(
         )
     except EngineError as exc:
         update_experiment(
-            engine, tenant_id, experiment_id, status="failed",
+            engine,
+            tenant_id,
+            experiment_id,
+            status="failed",
             error=f"基准臂失败：{exc}",
         )
         raise EngineError(f"对照实验失败：基准臂没跑完——{exc}") from None
@@ -172,7 +175,10 @@ def execute_experiment(
         )
     except EngineError as exc:
         update_experiment(
-            engine, tenant_id, experiment_id, status="failed",
+            engine,
+            tenant_id,
+            experiment_id,
+            status="failed",
             error=f"变体臂失败：{exc}",
         )
         raise EngineError(f"对照实验失败：变体臂没跑完（基准臂报告完好）——{exc}") from None

@@ -68,7 +68,6 @@ class RunWatcher:
                 self._thread = threading.Thread(target=self._loop, daemon=True)
                 self._thread.start()
 
-
     def watch_experiment(self, experiment_id: str, chat_id: str) -> None:
         """盯一个对照实验：状态词和 run 不同（running_baseline 等），
         但 completed/failed 语义一致——复用同一套轮询骨架。"""
@@ -83,11 +82,8 @@ class RunWatcher:
                 }
             )
             if self._thread is None or not self._thread.is_alive():
-                self._thread = threading.Thread(
-                    target=self._loop, daemon=True, name="run-watcher"
-                )
+                self._thread = threading.Thread(target=self._loop, daemon=True, name="run-watcher")
                 self._thread.start()
-
 
     def _pop_finished(self) -> list[dict]:
         with self._lock:
@@ -185,9 +181,7 @@ class RunWatcher:
             self._on_card(watch["chat_id"], {}, f"这次对照实验失败了：{error}")
             watch["done"] = True
         elif time.time() - watch["started_at"] > WATCH_TIMEOUT_SECONDS:
-            self._on_card(
-                watch["chat_id"], {}, "对照实验超时了，请检查服务状态后重试。"
-            )
+            self._on_card(watch["chat_id"], {}, "对照实验超时了，请检查服务状态后重试。")
             watch["done"] = True
 
     def _deliver_experiment(self, watch: dict, detail: dict) -> None:

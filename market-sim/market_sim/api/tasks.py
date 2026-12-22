@@ -53,7 +53,8 @@ class RunQueue:
         return run_id
 
     def enqueue_experiment(self, product_id, platform_id, n, overrides_flat, question):
-        """对照实验入队：先写 queued 实验记录（execute 前 GET 不会 404），立即返回 experiment_id。"""
+        """对照实验入队：先写 queued 实验记录（execute 前 GET 不会 404），
+        立即返回 experiment_id。"""
 
         from market_sim.core.experiment import prepare_experiment
 
@@ -102,7 +103,6 @@ class RunQueue:
                 except Exception:  # noqa: BLE001 —— 数据库都断了，只能记日志
                     print(f"无法写入失败状态：{run_id}")
 
-
     def _run_experiment_job(self, experiment_id):
         """执行一个实验任务：进度按两臂合计登记，失败兜底写 failed。"""
 
@@ -126,8 +126,11 @@ class RunQueue:
                 if record and record["status"] != "failed":
                     message = str(exc)[:200] if str(exc) else "未知错误"
                     update_experiment(
-                        self.engine, self.tenant_id, experiment_id,
-                        status="failed", error=message,
+                        self.engine,
+                        self.tenant_id,
+                        experiment_id,
+                        status="failed",
+                        error=message,
                     )
             except Exception:  # noqa: BLE001 —— 数据库都断了只能记日志
                 print(f"无法写入实验失败状态：{experiment_id}")
@@ -150,6 +153,9 @@ def recover_interrupted_runs(engine, tenant_id):
     for row in list_experiments(engine, tenant_id, limit=100):
         if row["status"] in ("queued", "running_baseline", "running_variant", "analyzing"):
             update_experiment(
-                engine, tenant_id, row["experiment_id"],
-                status="failed", error="服务重启，任务中断",
+                engine,
+                tenant_id,
+                row["experiment_id"],
+                status="failed",
+                error="服务重启，任务中断",
             )

@@ -48,9 +48,7 @@ def _rate(stats: dict) -> tuple[int, int, float]:
 def funnel_diff(baseline_stats: dict, variant_stats: dict) -> list[dict]:
     """两臂各环节离开人数对照，按平台环节顺序。"""
 
-    variant_by_stage = {
-        stage["stage"]: stage for stage in (variant_stats.get("funnel") or [])
-    }
+    variant_by_stage = {stage["stage"]: stage for stage in (variant_stats.get("funnel") or [])}
     rows = []
     for stage in baseline_stats.get("funnel") or []:
         other = variant_by_stage.get(stage["stage"], {})
@@ -132,7 +130,9 @@ def compare_runs(baseline, variant, overrides_flat: dict, *, tenant_id: str, llm
         comparison["qualitative_usage"] = usage
     except Exception as exc:  # noqa: BLE001 —— 定性是锦上添花，失败不挡定量
         comparison["qualitative"] = ""
-        comparison["qualitative_note"] = f"定性对比生成失败（{type(exc).__name__}），定量结果不受影响。"
+        comparison["qualitative_note"] = (
+            f"定性对比生成失败（{type(exc).__name__}），定量结果不受影响。"
+        )
     return comparison
 
 

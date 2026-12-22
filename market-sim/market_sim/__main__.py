@@ -80,7 +80,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     feishu_parser.add_argument("--yes", action="store_true", help="确认要花真实 API 的钱")
 
-    compare_parser = subparsers.add_parser("compare", help="跑一次对照实验（A3：同一批买家看两版商品）")
+    compare_parser = subparsers.add_parser(
+        "compare", help="跑一次对照实验（A3：同一批买家看两版商品）"
+    )
     compare_parser.add_argument("--tenant", required=True, help="租户 id")
     compare_parser.add_argument("--product", required=True, help="商品 id")
     compare_parser.add_argument("--platform", required=True, help="平台 id")

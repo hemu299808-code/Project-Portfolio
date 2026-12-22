@@ -21,7 +21,11 @@ class AgentTools:
     """
 
     def __init__(
-        self, tenant_id: str, api_base: str, on_run_started=None, poster=None,
+        self,
+        tenant_id: str,
+        api_base: str,
+        on_run_started=None,
+        poster=None,
         on_experiment_started=None,
     ):
         self.tenant_id = tenant_id
@@ -120,7 +124,7 @@ class AgentTools:
                             "n_personas": {"type": "integer"},
                             "overrides": {
                                 "type": "object",
-                                "description": "要改的商品字段，如 {\"price_usd\": 29.99}。"
+                                "description": '要改的商品字段，如 {"price_usd": 29.99}。'
                                 "可改：price_usd、rating、review_count、list_price_usd、"
                                 "delivery_promise、delivery_days、return_window_days",
                             },
@@ -280,7 +284,6 @@ class AgentTools:
             "note": "模拟已在后台开始，完成后系统会自动推送报告，不用你催",
         }
 
-
     # ---------- 对照实验（A3：同一批买家看两版商品） ----------
 
     def _start_compare_experiment(self, args: dict) -> dict:
@@ -302,8 +305,7 @@ class AgentTools:
         overrides = args.get("overrides")
         if not isinstance(overrides, dict) or not overrides:
             return {
-                "error": "对照实验必须在 overrides 里至少改一个字段，"
-                '比如 {"price_usd": 29.99}',
+                "error": '对照实验必须在 overrides 里至少改一个字段，比如 {"price_usd": 29.99}',
                 "refused": True,
             }
         # 白名单校验在花钱之前做；错误消息直接沿用底层的中文说明
@@ -328,7 +330,9 @@ class AgentTools:
                 "refused": True,
             }
         if status != 200:
-            detail = data.get("detail", f"状态码 {status}") if isinstance(data, dict) else str(status)
+            detail = (
+                data.get("detail", f"状态码 {status}") if isinstance(data, dict) else str(status)
+            )
             return {"error": f"发起失败：{detail}", "refused": True}
         experiment_id = data.get("experiment_id", "")
         if experiment_id and self._on_experiment_started is not None:

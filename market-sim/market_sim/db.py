@@ -863,6 +863,26 @@ def get_experiment(engine: Engine, tenant_id: str, experiment_id: str) -> dict |
     return dict(row._mapping)
 
 
+def fail_interrupted_experiments(engine: Engine) -> int:
+    """服务重启时把 running_* 状态的实验标成 failed。
+
+    和 fail_interrupted_runs 同一个理由：worker 随进程死了，
+    实验永远到不了终态——不标失败就会永远显示「进行中」（僵尸实验）。
+    返回标记了多少条。
+    """
+
+    with engine.begin() as connection:
+        result = connection.execute(
+            update(experiments)
+            .where(experiments.c.status.in_(["queued", "running_baseline", "running_variant"]))
+            .values(
+                status="failed",
+                error="服务在实验进行中重启了，实验中断；请重新发起",
+            )
+        )
+    return result.rowcount
+
+
 def list_experiments(engine: Engine, tenant_id: str, limit: int = 20) -> list[dict]:
     """按租户列实验，新的在前。只读摘要字段，列表页用。"""
 

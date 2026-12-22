@@ -50,6 +50,10 @@ def create_app(tenant_id=None, database_url=None):
     async def lifespan(app):
         # 启动恢复：上次中断的任务标记失败，再开始接新任务。
         recover_interrupted_runs(engine, tenant_id)
+        # 实验同款清理：running_* 的实验在服务重启后标 failed（僵尸实验防线）
+        from market_sim.db import fail_interrupted_experiments
+
+        fail_interrupted_experiments(engine)
         run_queue.start()
         yield
 
