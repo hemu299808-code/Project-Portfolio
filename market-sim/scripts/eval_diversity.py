@@ -31,11 +31,13 @@ def max_quote_similarity(quotes: list[str]) -> float:
     return worst
 
 
-def dimension_coverage(personas: list, platform) -> dict:
+def dimension_coverage(skeletons: list[dict], platform) -> dict:
     """五个分层维度的取值覆盖率：抽样人群覆盖了配置里多少种取值。
 
     分母是平台配置里该维度的取值个数，分子是实际人群里出现的取值个数。
-    20 人独立抽样本来就不可能均匀，覆盖率只是「人群是不是都挤在一格」的体检。
+    注意必须用骨架（分层抽样的原始输出）而不是报告里的展示版人设——
+    后者存的是给前端看的 *_label 文案，原始取值根本不在里面。
+    反正骨架完全决定分层取值（模型输出会被骨架覆盖），用骨架算一字不差。
     """
 
     from market_sim.core.personas import REQUIRED_DIMENSIONS
@@ -45,7 +47,7 @@ def dimension_coverage(personas: list, platform) -> dict:
         configured = set((platform.persona_dimensions.get(dimension) or {}).keys())
         if not configured:
             continue
-        seen = {str(getattr(persona, dimension, "")) for persona in personas}
+        seen = {str(skeleton.get(dimension, "")) for skeleton in skeletons}
         covered = len(configured & seen)
         report[dimension] = {
             "covered": covered,
@@ -61,19 +63,18 @@ def run_diversity(
     mode = llm_mode or ("fake" if fake_llm else "real")
     run = run_and_collect(llm_mode=mode, n=n, seed=seed, tag="diversity")
     similarity = max_quote_similarity(run["quotes"])
-    # 覆盖率需要人设对象而不是引文：从数据库读回这次运行的人设。
+    # 覆盖率用骨架重算：分层取值完全由骨架决定（模型输出会被覆盖），
+    # 而骨架是 platform + n + seed 的纯函数——重算和重新生成一字不差，
+    # 不花 token 也不依赖数据库里展示版人设的字段形状。
     coverage = {}
     try:
         from market_sim.config import load_knowledge
-        from market_sim.db import create_db_engine, init_db, load_report
-        from market_sim.schemas import Persona
+        from market_sim.core.personas import sample_persona_skeletons
 
-        engine = create_db_engine()
-        init_db(engine)
-        report = load_report(engine, "demo_company", run["run_id"])
-        personas = [Persona.model_validate(p) for p in report["structured"].get("personas", [])]
         platform = load_knowledge("demo_company").platforms["amazon_us"]
-        coverage = dimension_coverage(personas, platform)
+        effective_seed = seed if seed is not None else int(run["run_id"][-12:], 16)
+        skeletons = sample_persona_skeletons(platform, n, effective_seed)
+        coverage = dimension_coverage(skeletons, platform)
     except Exception as exc:  # noqa: BLE001 —— 覆盖率算不出来不挡主指标
         coverage = {"error": f"覆盖率计算失败：{type(exc).__name__}"}
     return {

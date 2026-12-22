@@ -27,14 +27,14 @@ def latest_original_rate() -> dict:
     engine = create_db_engine()
     init_db(engine)
     for run in list_runs(engine, "demo_company"):
-        report = load_report(engine, "demo_company", run.run_id)
+        report = load_report(engine, "demo_company", run["run_id"])
         s = report["structured"]
         # 降级版价格不是 39.99，跳过——它不是「原版」证据。
         if s["product"].get("price_usd") != 39.99:
             continue
         rate = s["purchased"] / s["n_personas"] if s["n_personas"] else 0
         return {
-            "run_id": run.run_id,
+            "run_id": run["run_id"],
             "purchase_rate": rate,
             "purchased": s["purchased"],
             "n": s["n_personas"],
