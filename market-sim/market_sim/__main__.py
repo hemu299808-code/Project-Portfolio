@@ -59,6 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--question", default="", help="本次模拟想回答的问题")
     run_parser.add_argument("--seed", type=int, default=None, help="随机种子；传入后结果可复现")
 
+    serve_parser = subparsers.add_parser("serve", help="启动 FastAPI 接口服务（B3b，假模型模式）")
+    serve_parser.add_argument("--host", default="127.0.0.1", help="监听地址，容器里用 0.0.0.0")
+    serve_parser.add_argument("--port", type=int, default=8000, help="监听端口")
+
     purge_parser = subparsers.add_parser("purge", help="删除一个租户在数据库里的全部数据")
     purge_parser.add_argument("--tenant", required=True, help="租户 id，例如 demo_company")
     purge_parser.add_argument("--yes", action="store_true", help="确认真正删除；不加时只预览")
@@ -151,12 +155,31 @@ def run_cleanup_chat(tenant_id: str) -> int:
         return 1
 
 
+def run_serve(host: str, port: int) -> int:
+    """启动接口服务。密钥和数据库地址只从环境变量读，打印时不泄露。"""
+    import os
+
+    import uvicorn
+
+    from market_sim.db import get_database_url, mask_database_url
+
+    tenant = os.environ.get("MARKET_SIM_TENANT", "demo_company")
+    print(f"租户：{tenant}")
+    print(f"数据库：{mask_database_url(get_database_url())}")
+    print("模型：fake（离线假模型，B3b 阶段不联网不花钱）")
+    print(f"接口服务启动在 http://{host}:{port}")
+    uvicorn.run("market_sim.api.app:create_app", host=host, port=port, factory=True)
+    return 0
+
+
 def main() -> int:
     args = build_parser().parse_args()
     if args.command == "check":
         return run_check(args.tenant)
     if args.command == "run":
         return run_simulation_command(args)
+    if args.command == "serve":
+        return run_serve(args.host, args.port)
     if args.command == "purge":
         return run_purge(args.tenant, args.yes)
     if args.command == "cleanup-chat":

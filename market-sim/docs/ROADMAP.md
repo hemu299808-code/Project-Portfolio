@@ -100,7 +100,7 @@
 
 ## B3b：后端：接口 + 前端联调
 
-**三份文档：[计划](B3B_PLAN.md) · [规格](B3B_SPEC.md) · [测试标准](B3B_TEST_STANDARD.md)。** 当前状态：已规划，待开发。
+**三份文档：[计划](B3B_PLAN.md) · [规格](B3B_SPEC.md) · [测试标准](B3B_TEST_STANDARD.md)。** 当前状态：已实现，接口说明见 [API.md](API.md)。
 
 **任务**
 - 用 FastAPI 提供接口，返回格式和 `web/src/types.ts` 一致：

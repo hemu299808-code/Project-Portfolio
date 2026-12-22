@@ -12,7 +12,7 @@ function PageHead({ run }: { run: SimulationRunView }) {
     <div className="page-head">
       <div className="crumb">{run.product.name} / {run.run_label}</div>
       <div className="title-row">
-        <SampleTag />
+        {run.is_sample_data && <SampleTag />}
         <h1>{run.question}</h1>
       </div>
       <div className="meta-row">

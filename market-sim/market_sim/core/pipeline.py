@@ -10,6 +10,7 @@
 
 import asyncio
 import json
+import re
 import time
 import uuid
 from datetime import UTC, datetime
@@ -24,7 +25,7 @@ from market_sim.core.simulate import simulate_all
 from market_sim.core.stats import compute_stats
 from market_sim.db import create_db_engine, init_db, save_run, update_run_status
 from market_sim.llm.fake import FakeLLMClient
-from market_sim.schemas import SimulationRun
+from market_sim.schemas import RUN_ID_PATTERN, SimulationRun
 
 DEFAULT_QUESTION = "帮我评估这个商品上线前的用户接受度"
 
@@ -52,6 +53,8 @@ def run_simulation(
     fake_llm: bool,
     engine=None,
     output_root: Path | None = None,
+    run_id: str | None = None,
+    progress_callback=None,
 ) -> SimulationRun:
     """执行一次完整的 fake 模拟并写入数据库和本地文件。"""
 
@@ -76,7 +79,9 @@ def run_simulation(
 
     started_at = _utc_now()
     start_clock = time.monotonic()
-    run_id = make_run_id(started_at)
+    if run_id is not None and not re.fullmatch(RUN_ID_PATTERN, run_id):
+        raise EngineError(f"run_id 格式不正确：{run_id}")
+    run_id = run_id or make_run_id(started_at)
     if seed is None:
         seed = int(run_id[-12:], 16)
     question = question or DEFAULT_QUESTION
@@ -114,7 +119,14 @@ def run_simulation(
             raise EngineError(f"生成人设失败：{exc}") from exc
 
         journeys, errors = asyncio.run(
-            simulate_all(personas, product, platform, llm_client, settings.max_concurrency)
+            simulate_all(
+                personas,
+                product,
+                platform,
+                llm_client,
+                settings.max_concurrency,
+                progress_callback=progress_callback,
+            )
         )
 
         stats = compute_stats(personas, journeys, platform)

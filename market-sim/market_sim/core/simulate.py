@@ -117,17 +117,30 @@ def _simulate_with_retries(persona, product, platform, llm_client) -> list[Stage
 
 
 async def simulate_all(
-    personas, product, platform, llm_client, max_concurrency
+    personas, product, platform, llm_client, max_concurrency, progress_callback=None
 ) -> tuple[dict[str, list[StageResult]], list[dict]]:
     """并发模拟一批买家，返回（按输入顺序的旅程字典, 错误列表）。
 
     单个买家失败不影响其他人：失败写入 errors，能跑完多少就跑完多少。
+    progress_callback 可选：每结束一个买家（含失败）调用一次 (done, total)，
+    用来给网页汇报进度。回调里出错不能影响模拟本身。
     """
 
     if not 1 <= max_concurrency <= 20:
         raise EngineError(f"并发数必须在 1 到 20 之间，实际是 {max_concurrency}")
 
     semaphore = asyncio.Semaphore(max_concurrency)
+    total = len(personas)
+    done = 0
+
+    def report_progress():
+        # 进度回调是网页接口塞进来的外部代码，出错不能拖垮模拟。
+        if progress_callback is None:
+            return
+        try:
+            progress_callback(done, total)
+        except Exception:  # noqa: BLE001 —— 进度汇报失败无所谓
+            pass
 
     async def run_one(persona):
         async with semaphore:
@@ -137,11 +150,15 @@ async def simulate_all(
             )
 
     async def run_guarded(persona):
+        nonlocal done
         try:
             return persona.id, await run_one(persona), None
         except Exception as exc:  # noqa: BLE001 —— 收集而不是抛出
             message = str(exc)[:120] if str(exc) else "未知错误"
             return persona.id, None, {"persona_id": persona.id, "stage": None, "message": message}
+        finally:
+            done += 1
+            report_progress()
 
     results = await asyncio.gather(*(run_guarded(persona) for persona in personas))
 

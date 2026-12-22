@@ -73,10 +73,19 @@ jobs:
               b3a_bootstrap=1
             fi
           fi
+          # B3b 同理：test_api.py 第一次加入 main 时，允许新增验收文件并同时更新 CI。
+          # 这是经仓库主人预先批准的一次性例外；合并后新增、修改、删除都会失败。
+          b3b_bootstrap=0
+          if ! git cat-file -e "$base:market-sim/tests/acceptance_b3b/test_api.py" 2>/dev/null; then
+            if git diff --name-status "$base" HEAD -- market-sim/tests/acceptance_b3b/test_api.py | grep -qE '^A[[:space:]]'; then
+              b3b_bootstrap=1
+            fi
+          fi
 
           git diff --name-status "$base" HEAD -- \
             market-sim/docs/B2_TEST_STANDARD.md \
             market-sim/docs/B3A_TEST_STANDARD.md \
+            market-sim/docs/B3B_TEST_STANDARD.md \
             market-sim/tools/gen_fixture.py \
             market-sim/web/src/mock \
             market-sim/web/src/test/acceptance \
@@ -113,9 +122,20 @@ jobs:
             exit 1
           fi
 
+          git diff --name-status "$base" HEAD -- market-sim/tests/acceptance_b3b > /tmp/acceptance-b3b.diff
+          if [ "$b3b_bootstrap" -eq 1 ]; then
+            if grep -vE '^A[[:space:]]+market-sim/tests/acceptance_b3b/' /tmp/acceptance-b3b.diff | grep .; then
+              echo "::error::B3b 验收目录首次建立时只允许新增文件，不能修改或删除已有文件。"
+              exit 1
+            fi
+          elif grep . /tmp/acceptance-b3b.diff; then
+            echo "::error::B3b 验收测试已经锁定，不能修改、删除或新增。"
+            exit 1
+          fi
+
           git diff --name-status "$base" HEAD -- .github/workflows/ci.yml market-sim/docs/ci-workflow.yml > /tmp/ci-files.diff
           if grep . /tmp/ci-files.diff; then
-            if [ "$b2_bootstrap" -eq 1 ] || [ "$b3a_bootstrap" -eq 1 ]; then
+            if [ "$b2_bootstrap" -eq 1 ] || [ "$b3a_bootstrap" -eq 1 ] || [ "$b3b_bootstrap" -eq 1 ]; then
               echo "::warning::CI 配置随首次验收文件一起更新；这是经仓库主人批准的一次性例外，审核时必须人工核对。"
             else
               echo "::error::CI 配置是锁定文件，不能修改。觉得有错，请在 PR 描述里写明，由仓库主人修改。"
@@ -166,3 +186,78 @@ jobs:
           name: playwright-results
           path: market-sim/web/test-results
           retention-days: 7
+
+  docker:
+    # 镜像构建 + Trivy 漏洞扫描 + compose 冒烟（GitHub runner 就是干净的机器，
+    # 每个 PR 自动验证「整套系统能跑起来」，见 docs/B3B_TEST_STANDARD.md 第 4 节）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建后端和前端镜像
+        run: |
+          docker build -t market-sim-api -f Dockerfile .
+          docker build -t market-sim-web -f market-sim/web/Dockerfile market-sim/web
+      - name: Trivy 扫描后端镜像
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: market-sim-api
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Trivy 扫描前端镜像
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: market-sim-web
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: compose 冒烟：干净机器上完整跑通
+        run: |
+          set -e
+          docker compose up -d --build
+          trap 'docker compose logs api web db --tail 50; docker compose down -v' EXIT
+
+          echo '== docker compose ps =='
+          docker compose ps
+
+          echo '== 等 nginx + api 起来（通过 8080 端口，走真实用户路径）=='
+          curl -sf --retry 40 --retry-delay 3 --retry-connrefused --retry-all-errors             http://localhost:8080/api/products | python3 -c 'import sys,json; d=json.load(sys.stdin); assert any(p["id"]=="pulppal-juicer" for p in d), "商品列表不对"; print("products 通过 nginx 正常")'
+
+          echo '== 发起 n=2 模拟并轮询到完成 =='
+          run_id=$(curl -sf -X POST http://localhost:8080/api/runs             -H 'Content-Type: application/json'             -d '{"product_id":"pulppal-juicer","platform_id":"amazon_us","questions":["CI 冒烟"],"n_personas":2,"compare":null}'             | python3 -c 'import sys,json;print(json.load(sys.stdin)["run_id"])')
+          echo "run_id=$run_id"
+          status=unknown
+          for i in $(seq 1 90); do
+            status=$(curl -sf "http://localhost:8080/api/runs/$run_id/status" | python3 -c 'import sys,json;print(json.load(sys.stdin)["status"])')
+            [ "$status" = "completed" ] && break
+            if [ "$status" = "failed" ]; then echo '运行失败'; exit 1; fi
+            sleep 2
+          done
+          [ "$status" = "completed" ] || { echo '3 分钟超时未完成'; exit 1; }
+
+          echo '== 结果数据自洽 =='
+          curl -sf "http://localhost:8080/api/runs/$run_id" | python3 -c '
+          import sys, json
+          v = json.load(sys.stdin)
+          assert v["n_personas"] == 2, v["n_personas"]
+          assert v["funnel"][0]["entered"] == 2
+          assert v["purchased"] <= 2
+          print("run_view 数字自洽：n=2, funnel 第一层 2 人")'
+
+          echo '== report.md 能下载 =='
+          curl -sf "http://localhost:8080/api/runs/$run_id/report.md" | head -c 60
+
+          echo '== 非 root 和只读文件系统 =='
+          if docker compose exec -T api id | grep -q 'uid=0'; then echo 'api 以 root 运行！'; exit 1; fi
+          docker compose exec -T api id
+          if docker compose exec -T api touch /app/x 2>/dev/null; then echo 'api 文件系统可写！'; exit 1; fi
+          echo 'api 非 root 且文件系统只读'
+          if docker compose exec -T web id | grep -q 'uid=0'; then echo 'web 以 root 运行！'; exit 1; fi
+          docker compose exec -T web id
+
+          echo '== compose config 无密钥明文 =='
+          if docker compose config | grep -E 'sk-[A-Za-z0-9]|DASHSCOPE_API_KEY=[^$]|ZAI_API_KEY='; then
+            echo 'compose 里发现密钥明文！'; exit 1
+          fi
+          echo '无密钥明文'
+          echo '== 冒烟全部通过 =='

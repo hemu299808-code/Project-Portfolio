@@ -152,7 +152,7 @@ function BuyersContent({ run }: { run: SimulationRunView }) {
     <>
       <div className="page-head">
         <div className="crumb">{run.product.name} / {run.run_label} / 模拟买家</div>
-        <div className="title-row"><SampleTag /><h1>模拟买家</h1></div>
+        <div className="title-row">{run.is_sample_data && <SampleTag />}<h1>模拟买家</h1></div>
         {idsParam && (
           <div className="inline-note">
             只显示与该建议相关的 {filteredCount} 位

@@ -36,6 +36,7 @@
 | [docs/B3B_TEST_STANDARD.md](docs/B3B_TEST_STANDARD.md) | 接口与联调测试标准：至少 41 条验收测试、compose 冒烟和 Trivy 标准 | 开发 / 验收 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/ENGINE.md](docs/ENGINE.md) | **模拟引擎说明**：流水线怎么跑、每个文件负责什么、失败怎么排查 | 开发 / 排查问题 |
+| [docs/API.md](docs/API.md) | **后端接口说明**：8 个端点、错误形状、并发和重启语义、手动验证步骤 | 开发 / 联调 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | **新公司接入指南**：三类知识库文件怎么填、常见报错怎么改 | 接入新公司的人 |
 | [docs/UI_RESEARCH.md](docs/UI_RESEARCH.md) | 同类产品前端调研 | 产品 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构：模块、数据结构、调用流程 | 开发 |
@@ -94,6 +95,32 @@ python -m market_sim run --tenant demo_company --product pulppal-juicer --platfo
 ```
 
 报告写到 `outputs/demo_company/<run_id>/`（report.md 给人看，run_view.json 给前端用），同时存入数据库。原理和排查指南见 [docs/ENGINE.md](docs/ENGINE.md)。
+
+## 接口 + 前端联调（B3b）
+
+FastAPI 后端 + Docker 容器化。接口细节见 [docs/API.md](docs/API.md)。
+
+本地开发（推荐，不用装 Docker）：
+
+```powershell
+# 终端 1：启动后端（SQLite，端口 8000）
+python -m market_sim serve
+
+# 终端 2：启动前端，并切到真后端模式
+cd market-sim/web
+$env:VITE_USE_MOCK='false'; npm run dev
+```
+
+前端默认用假数据；`VITE_USE_MOCK=false` 后通过 vite 代理访问 `http://localhost:8000/api`。真后端模式下「导出 Markdown」按钮可用，发起模拟后会显示进度。
+
+Docker（需要本机装 Docker）：
+
+```powershell
+docker compose up -d --build   # web(8080) + api + PostgreSQL 一次起来
+curl http://localhost:8080/api/products
+```
+
+首次启动时数据库表自动建好；密钥从 `.env` 或环境变量读，不要写进 `docker-compose.yml`。
 
 ## 核心设计（30 秒版）
 

@@ -1,0 +1,13 @@
+# 后端构建上下文（仓库根目录）里不该出现的东西（SECURITY.md 第 2 节）：
+# 密钥文件、运行产物、版本控制、本地环境——一个都不能进镜像。
+.env
+.env.*
+**/.env
+**/.env.*
+**/outputs/
+.git/
+**/__pycache__/
+**/.venv/
+lark-fde-downloads/
+lark-fde-clean/
+lark-fde-kb-drafts/
