@@ -161,6 +161,7 @@ def generate_personas(platform, product, n, seed, llm_client) -> list[Persona]:
         # max_tokens 按批内人数缩放：实测 3 个人设约 684 token 输出，
         # 写死固定值时长输出会在 JSON 中途被截断，重试多少次都是坏 JSON。
         scaled_max_tokens = min(4096, 1024 + batch_n * 350)
+
         result = chat_json(
             llm_client,
             messages,

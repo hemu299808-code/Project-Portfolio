@@ -140,10 +140,21 @@ def run_simulation(
         shopper_client = UsageRecorder(llm_client, "shopper", usage_collector)
         analysis_client = UsageRecorder(llm_client, "analysis", usage_collector)
     try:
-        try:
-            personas = generate_personas(platform, product, n, seed, persona_client)
-        except Exception as exc:
-            raise EngineError(f"生成人设失败：{exc}") from exc
+        # 人设生成的整体重试：实测免费小模型有随机失败率（同样输入时好时坏），
+        # 一批失败不该直接炸掉整个 20 人运行。重试的是整个生成阶段，
+        # 校验标准不放松，每次重试的 token 照常记账。
+        # 注意：重试在这一层而不是 generate_personas 内部——函数内部的失败语义
+        # 是验收合同，不能变。
+        personas = []
+        last_error = None
+        for _attempt in range(3):
+            try:
+                personas = generate_personas(platform, product, n, seed, persona_client)
+                break
+            except Exception as exc:  # noqa: BLE001 —— 统一成 EngineError，见下面
+                last_error = exc
+        else:
+            raise EngineError(f"生成人设失败：{last_error}") from last_error
 
         journeys, errors = asyncio.run(
             simulate_all(

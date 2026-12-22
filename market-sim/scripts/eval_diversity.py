@@ -31,12 +31,51 @@ def max_quote_similarity(quotes: list[str]) -> float:
     return worst
 
 
+def dimension_coverage(personas: list, platform) -> dict:
+    """五个分层维度的取值覆盖率：抽样人群覆盖了配置里多少种取值。
+
+    分母是平台配置里该维度的取值个数，分子是实际人群里出现的取值个数。
+    20 人独立抽样本来就不可能均匀，覆盖率只是「人群是不是都挤在一格」的体检。
+    """
+
+    from market_sim.core.personas import REQUIRED_DIMENSIONS
+
+    report = {}
+    for dimension in REQUIRED_DIMENSIONS:
+        configured = set((platform.persona_dimensions.get(dimension) or {}).keys())
+        if not configured:
+            continue
+        seen = {str(getattr(persona, dimension, "")) for persona in personas}
+        covered = len(configured & seen)
+        report[dimension] = {
+            "covered": covered,
+            "total": len(configured),
+            "ratio": covered / len(configured) if configured else 0,
+        }
+    return report
+
+
 def run_diversity(
     fake_llm: bool = False, n: int = 20, seed: int | None = None, llm_mode=None
 ) -> dict:
     mode = llm_mode or ("fake" if fake_llm else "real")
     run = run_and_collect(llm_mode=mode, n=n, seed=seed, tag="diversity")
     similarity = max_quote_similarity(run["quotes"])
+    # 覆盖率需要人设对象而不是引文：从数据库读回这次运行的人设。
+    coverage = {}
+    try:
+        from market_sim.config import load_knowledge
+        from market_sim.db import create_db_engine, init_db, load_report
+        from market_sim.schemas import Persona
+
+        engine = create_db_engine()
+        init_db(engine)
+        report = load_report(engine, "demo_company", run["run_id"])
+        personas = [Persona.model_validate(p) for p in report["structured"].get("personas", [])]
+        platform = load_knowledge("demo_company").platforms["amazon_us"]
+        coverage = dimension_coverage(personas, platform)
+    except Exception as exc:  # noqa: BLE001 —— 覆盖率算不出来不挡主指标
+        coverage = {"error": f"覆盖率计算失败：{type(exc).__name__}"}
     return {
         "experiment": "diversity",
         "llm_mode": mode,
@@ -44,6 +83,14 @@ def run_diversity(
         "run_id": run["run_id"],
         "quote_count": len(run["quotes"]),
         "max_similarity": round(similarity, 4),
+        "dimension_coverage": coverage,
+        "coverage_passed": all(
+            item.get("ratio", 0) >= 0.6
+            for item in coverage.values()
+            if isinstance(item, dict) and "ratio" in item
+        )
+        if coverage and "error" not in coverage
+        else None,
         "passed": similarity < SIMILARITY_LIMIT,
         "purchase_rate": run["purchase_rate"],
         "too_easy_warning": run["purchase_rate"] > 0.5,
