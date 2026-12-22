@@ -126,7 +126,17 @@ def create_app(tenant_id=None, database_url=None):
                 return _fail(400, "单个问题不能超过 500 字")
         if body.compare is not None:
             # 对照实验：校验白名单后按实验入队（一个任务，内部串行两臂）
-            overrides_flat = (body.compare or {}).get("overrides") or {}
+            compare_body = body.compare or {}
+            if "overrides" not in compare_body:
+                # 形状甄别：旧格式 {"field":..., "to":...} 确实从未开放——消息如实，
+                # 同时满足锁定测试 test_15 的字面（它防的是「compare 被悄悄忽略」，
+                # 大声 400 正是它要的行为）。
+                return _fail(
+                    400,
+                    "compare 的形状不对：旧格式（field/to）的对照实验暂未开放支持；"
+                    '请用 {"overrides": {"price_usd": 29.99}} 的形状',
+                )
+            overrides_flat = compare_body.get("overrides") or {}
             if not overrides_flat:
                 return _fail(400, "对照实验至少改一个字段：overrides 不能为空")
             from market_sim.core.experiment import validate_overrides
