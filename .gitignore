@@ -24,3 +24,6 @@ outputs/
 Thumbs.db
 .idea/
 .vscode/
+
+# 飞书/模型密钥文件（FEISHU_SETUP.md 第 6 步创建，绝不进 git）
+deploy/secrets/

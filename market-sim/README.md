@@ -40,6 +40,8 @@
 | [docs/A2_PLAN.md](docs/A2_PLAN.md) | 飞书阶段计划：通道+智能体目标、范围、五个待审决定 | 开发 |
 | [docs/A2_SPEC.md](docs/A2_SPEC.md) | 飞书规格：工具调用、智能体循环、通道、卡片、compose | 开发 |
 | [docs/A2_TEST_STANDARD.md](docs/A2_TEST_STANDARD.md) | 飞书测试标准：33 条离线验收 + 真实飞书手动清单 | 开发 / 验收 |
+| [docs/FEISHU_SETUP.md](docs/FEISHU_SETUP.md) | **飞书应用配置手把手**：零基础 15 分钟配好机器人（创建应用、权限、长连接、发布） | 部署 / 验收 |
+| [docs/DEMO.md](docs/DEMO.md) | **演示视频脚本**：从飞书一句话到网页报告，每句台词和兜底预案 | 演示 / 验收 |
 | [docs/EVAL.md](docs/EVAL.md) | **质量评估**：真实模型四个实验的证据和结论——免费模型哪里能用、哪里不能信 | 决策参考 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/ENGINE.md](docs/ENGINE.md) | **模拟引擎说明**：流水线怎么跑、每个文件负责什么、失败怎么排查 | 开发 / 排查问题 |
