@@ -29,6 +29,10 @@ REQUIRED_DIMENSIONS = [
 
 VALID_READING_HABITS = {"skim", "normal", "deep"}
 
+# 每批最多生成几个人设。依据：3 人短输出实测一次成功，20 人长输出连续失败；
+# 5 是「输出够短、调用不太多」的折中。
+PERSONA_BATCH_SIZE = 5
+
 
 def sample_persona_skeletons(platform: PlatformConfig, n: int, seed: int) -> list[dict]:
     """按平台配置的权重独立抽样 n 个人设骨架。
@@ -100,7 +104,14 @@ def _age_matches_band(age: int, age_band: str) -> bool:
 
 
 def generate_personas(platform, product, n, seed, llm_client) -> list[Persona]:
-    """抽样骨架并让模型补全，返回 n 个严格的 Persona。"""
+    """抽样骨架并让模型补全，返回 n 个严格的 Persona。
+
+    分批生成，每批最多 PERSONA_BATCH_SIZE 个。实测证据：n=20 一次生成要
+    输出 3600+ token，Qwen3-8B 连续三次失败（裸数组、长 JSON 中间语法错误、
+    65+ 年龄段写 63 岁）；n=3 的短输出一次就成功。小模型扛不住长输出，
+    那就把任务切小——这是让任务适配模型能力，不是放松校验：
+    每一批仍然过完整的 validate。n<=5 时仍是一次调用，行为和老版本一致。
+    """
 
     skeletons = sample_persona_skeletons(platform, n, seed)
     sections = load_prompt_sections("persona_generator.md")
@@ -112,49 +123,57 @@ def generate_personas(platform, product, n, seed, llm_client) -> list[Persona]:
             "search_query": product.search_query,
         },
     )
-    user = render_prompt(
-        sections["用户消息"],
-        {"n": n, "skeletons_json": dump_json(skeletons)},
-    )
-    messages = [
-        {"role": "system", "content": system},
-        {"role": "user", "content": user},
-    ]
 
     skeleton_by_id = {skeleton["id"]: skeleton for skeleton in skeletons}
-
-    def validate_batch(batch: _PersonaBatch) -> None:
-        if len(batch.personas) != n:
-            raise ValueError(f"人设数量应该是 {n} 个")
-        seen = set()
-        for item in batch.personas:
-            if item.id in seen:
-                raise ValueError("人设 id 重复")
-            seen.add(item.id)
-            skeleton = skeleton_by_id.get(item.id)
-            if skeleton is None:
-                raise ValueError("人设 id 和骨架对不上")
-            if item.review_reading_habit not in VALID_READING_HABITS:
-                raise ValueError("review_reading_habit 必须是 skim/normal/deep")
-            if not _age_matches_band(item.age, str(skeleton["age_band"])):
-                raise ValueError("年龄和骨架的年龄段不一致")
-        if seen != set(skeleton_by_id):
-            raise ValueError("人设 id 没有和骨架一一对应")
-
-    # max_tokens 按人数缩放：实测 3 个人设约 684 token 输出（含 JSON 结构），
-    # 写死 4096 时 n=20 会在 JSON 中途被截断，重试多少次都是坏 JSON。
-    # 每人按 350 预留（含余量），8192 封顶（厂商输出上限）。
-    scaled_max_tokens = min(8192, 1024 + n * 350)
-    result = chat_json(
-        llm_client, messages, _PersonaBatch, validate=validate_batch, max_tokens=scaled_max_tokens
-    )
-
     personas = []
-    for item in result.value.personas:
-        data = item.model_dump()
-        skeleton = skeleton_by_id[item.id]
-        # 不信任模型对分层维度的输出：一律用骨架原值覆盖/补回。
-        for dimension in REQUIRED_DIMENSIONS:
-            data[dimension] = skeleton[dimension]
-        personas.append(Persona.model_validate(data))
+    for batch_start in range(0, n, PERSONA_BATCH_SIZE):
+        batch_skeletons = skeletons[batch_start : batch_start + PERSONA_BATCH_SIZE]
+        batch_n = len(batch_skeletons)
+        batch_ids = {skeleton["id"] for skeleton in batch_skeletons}
+
+        def validate_batch(batch: _PersonaBatch, batch_n=batch_n, batch_ids=batch_ids) -> None:
+            if len(batch.personas) != batch_n:
+                raise ValueError(f"人设数量应该是 {batch_n} 个")
+            seen = set()
+            for item in batch.personas:
+                if item.id in seen:
+                    raise ValueError("人设 id 重复")
+                seen.add(item.id)
+                if item.id not in batch_ids:
+                    raise ValueError("人设 id 和骨架对不上")
+                skeleton = skeleton_by_id[item.id]
+                if item.review_reading_habit not in VALID_READING_HABITS:
+                    raise ValueError("review_reading_habit 必须是 skim/normal/deep")
+                if not _age_matches_band(item.age, str(skeleton["age_band"])):
+                    raise ValueError("年龄和骨架的年龄段不一致")
+            if seen != batch_ids:
+                raise ValueError("人设 id 没有和骨架一一对应")
+
+        user = render_prompt(
+            sections["用户消息"],
+            {"n": batch_n, "skeletons_json": dump_json(batch_skeletons)},
+        )
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
+
+        # max_tokens 按批内人数缩放：实测 3 个人设约 684 token 输出，
+        # 写死固定值时长输出会在 JSON 中途被截断，重试多少次都是坏 JSON。
+        scaled_max_tokens = min(4096, 1024 + batch_n * 350)
+        result = chat_json(
+            llm_client,
+            messages,
+            _PersonaBatch,
+            validate=validate_batch,
+            max_tokens=scaled_max_tokens,
+        )
+
+        for item in result.value.personas:
+            data = item.model_dump()
+            skeleton = skeleton_by_id[item.id]
+            # 不信任模型对分层维度的输出：一律用骨架原值覆盖/补回。
+            for dimension in REQUIRED_DIMENSIONS:
+                data[dimension] = skeleton[dimension]
+            personas.append(Persona.model_validate(data))
     return personas
