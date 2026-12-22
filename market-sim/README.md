@@ -37,6 +37,9 @@
 | [docs/A1_PLAN.md](docs/A1_PLAN.md) | 真实模型阶段计划：接入目标、范围、花费控制纪律 | 开发 |
 | [docs/A1_SPEC.md](docs/A1_SPEC.md) | 真实模型规格：客户端装配、思考模式、用量记账、评估台架 | 开发 |
 | [docs/A1_TEST_STANDARD.md](docs/A1_TEST_STANDARD.md) | 真实模型测试标准：离线验收 + 手动真实验证 + 费用同意流程 | 开发 / 验收 |
+| [docs/A2_PLAN.md](docs/A2_PLAN.md) | 飞书阶段计划：通道+智能体目标、范围、五个待审决定 | 开发 |
+| [docs/A2_SPEC.md](docs/A2_SPEC.md) | 飞书规格：工具调用、智能体循环、通道、卡片、compose | 开发 |
+| [docs/A2_TEST_STANDARD.md](docs/A2_TEST_STANDARD.md) | 飞书测试标准：33 条离线验收 + 真实飞书手动清单 | 开发 / 验收 |
 | [docs/EVAL.md](docs/EVAL.md) | **质量评估**：真实模型四个实验的证据和结论——免费模型哪里能用、哪里不能信 | 决策参考 |
 | [docs/DATABASE.md](docs/DATABASE.md) | **数据库说明**：5 张表、连接方式、保留期、删除和部署安全 | 开发 / 运维 |
 | [docs/ENGINE.md](docs/ENGINE.md) | **模拟引擎说明**：流水线怎么跑、每个文件负责什么、失败怎么排查 | 开发 / 排查问题 |
