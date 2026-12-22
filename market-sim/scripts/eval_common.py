@@ -84,7 +84,8 @@ def run_and_collect(
         output_root=output_root,
     )
     stats = run.stats
-    n_valid = stats.get("n_valid", 0)
+    # stats 里没有 n_valid 键——有效人数要用 valid_persona_ids 数出来。
+    n_valid = len(stats.get("valid_persona_ids", []))
     purchased = stats.get("purchased", 0)
     quotes = []
     for steps in run.journeys.values():

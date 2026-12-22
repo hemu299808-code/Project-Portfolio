@@ -20,6 +20,23 @@ def extract_count_percent(text: str) -> tuple[int, float] | None:
     return int(match.group(1)), float(match.group(2))
 
 
+def _stat(stats: dict, *names: str):
+    """按候选键名读统计值。真实 stats 的键是 valid_persona_ids/avg_purchase_intent，
+    测试 fixture 里用 n_valid/avg_intent 简写——都认，检查器不该纠结键名。"""
+
+    for name in names:
+        if name in stats:
+            return stats[name]
+    return None
+
+
+def _n_valid(stats: dict):
+    if "n_valid" in stats:
+        return stats["n_valid"]
+    ids = stats.get("valid_persona_ids")
+    return len(ids) if isinstance(ids, list) else None
+
+
 def check_narrative_numbers(narrative: str, stats: dict) -> tuple[list[str], dict]:
     """比对解读文字和 stats。返回 (警告列表, 提取到的数字)。
 
@@ -39,7 +56,7 @@ def check_narrative_numbers(narrative: str, stats: dict) -> tuple[list[str], dic
                 break
     if purchased_pair:
         extracted["purchased"] = purchased_pair[0]
-        expected = stats.get("purchased")
+        expected = _stat(stats, "purchased")
         if expected is not None and purchased_pair[0] != expected:
             warnings.append(
                 f"解读说下单一共 {purchased_pair[0]} 人，但统计是 {expected} 人——数字对不上"
@@ -48,7 +65,7 @@ def check_narrative_numbers(narrative: str, stats: dict) -> tuple[list[str], dic
     intent_match = re.search(r"平均购买意愿[^\d]*(\d+(?:\.\d+)?)", narrative)
     if intent_match:
         extracted["avg_intent"] = float(intent_match.group(1))
-        expected = stats.get("avg_intent")
+        expected = _stat(stats, "avg_intent", "avg_purchase_intent")
         if expected is not None and abs(extracted["avg_intent"] - expected) > 1:
             warnings.append(
                 f"解读说平均购买意愿 {extracted['avg_intent']:g}，但统计是 {expected}——数字对不上"
@@ -57,7 +74,7 @@ def check_narrative_numbers(narrative: str, stats: dict) -> tuple[list[str], dic
     n_valid_match = re.search(r"(\d+)\s*位有效买家", narrative)
     if n_valid_match:
         extracted["n_valid"] = int(n_valid_match.group(1))
-        expected = stats.get("n_valid")
+        expected = _n_valid(stats)
         if expected is not None and extracted["n_valid"] != expected:
             warnings.append(
                 f"解读说有效买家 {extracted['n_valid']} 位，但统计是 {expected} 位——数字对不上"

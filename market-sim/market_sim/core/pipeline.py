@@ -157,7 +157,6 @@ def run_simulation(
         )
 
         stats = compute_stats(personas, journeys, platform)
-        stats["token_usage"] = _usage_summary(usage_collector, mode)
         if not stats["valid_persona_ids"]:
             raise EngineError("没有有效买家：所有人都模拟失败或旅程无效")
 
@@ -166,6 +165,10 @@ def run_simulation(
             analysis = analyze(product, platform, stats, evidence, analysis_client)
         except Exception as exc:
             raise EngineError(f"生成分析失败：{exc}") from exc
+
+        # token_usage 必须在 analyze 之后记账：之前快照的话 analysis 桶永远是 0
+        # （区分度实验的真实数据抓住了这个 bug）。
+        stats["token_usage"] = _usage_summary(usage_collector, mode)
 
         finished_at = _utc_now()
         duration_min = (time.monotonic() - start_clock) / 60
