@@ -22,6 +22,7 @@ THINKING_DEFAULTS = {
     "persona": False,
     "shopper": False,
     "analysis": True,
+    "agent": False,
 }
 
 ENV_PREFIX = "MARKET_SIM_THINKING_"
@@ -52,13 +53,19 @@ class RealClient(LLMClient):
         # 其他厂商不认识时会在第一次 400 后被摘掉（见 chat）。
         return {"enable_thinking": self.thinking}
 
-    def chat(self, messages, *, max_tokens=1024, temperature=None, extra_body=None) -> ChatResult:
+    def chat(
+        self, messages, *, max_tokens=1024, temperature=None, extra_body=None, tools=None
+    ) -> ChatResult:
         extra = self._thinking_extra()
         if extra_body:
             extra.update(extra_body)
         try:
             return super().chat(
-                messages, max_tokens=max_tokens, temperature=temperature, extra_body=extra or None
+                messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                extra_body=extra or None,
+                tools=tools,
             )
         except Exception as exc:
             # 厂商不认识思考参数（400 且报文提到该参数）时：摘掉重试一次，
@@ -71,7 +78,11 @@ class RealClient(LLMClient):
                     file=sys.stderr,
                 )
                 return super().chat(
-                    messages, max_tokens=max_tokens, temperature=temperature, extra_body=extra_body
+                    messages,
+                    max_tokens=max_tokens,
+                    temperature=temperature,
+                    extra_body=extra_body,
+                    tools=tools,
                 )
             raise
 

@@ -91,6 +91,49 @@ services:
     cpus: 0.5
     restart: unless-stopped
 
+  # 飞书机器人（长连接模式，不需要暴露端口）。
+  # profiles 隔离：默认 compose up 不启动它——CI 冒烟和没配飞书凭证的人都不受影响；
+  # 配好凭证后 docker compose --profile feishu up bot 单独带起来（见 docs/FEISHU_SETUP.md）。
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m market_sim feishu --real --yes
+    profiles:
+      - feishu
+    environment:
+      DATABASE_URL: postgresql+psycopg://marketsim:devonly-local-password@db:5432/marketsim
+      MARKET_SIM_TENANT: demo_company
+      API_BASE_URL: http://api:8000
+      FEISHU_APP_ID_FILE: /run/secrets/feishu_app_id
+      FEISHU_APP_SECRET_FILE: /run/secrets/feishu_app_secret
+      SILICONFLOW_API_KEY_FILE: /run/secrets/siliconflow_api_key
+    secrets:
+      - feishu_app_id
+      - feishu_app_secret
+      - siliconflow_api_key
+    depends_on:
+      api:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
 volumes:
   pgdata:
   api_outputs:
+
+# 飞书凭证和模型密钥：文件放在 deploy/secrets/ 下（不进 git，见 .gitignore），
+# 创建方法见 market-sim/docs/FEISHU_SETUP.md 第 6 步。
+secrets:
+  feishu_app_id:
+    file: deploy/secrets/feishu_app_id.txt
+  feishu_app_secret:
+    file: deploy/secrets/feishu_app_secret.txt
+  siliconflow_api_key:
+    file: deploy/secrets/siliconflow_api_key.txt

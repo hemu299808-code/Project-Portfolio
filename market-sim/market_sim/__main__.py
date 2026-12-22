@@ -66,6 +66,20 @@ def build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument("--host", default="127.0.0.1", help="监听地址，容器里用 0.0.0.0")
     serve_parser.add_argument("--port", type=int, default=8000, help="监听端口")
 
+    chat_parser = subparsers.add_parser("chat", help="在终端里和智能体对话（A2）")
+    chat_parser.add_argument("--tenant", default="demo_company", help="租户 id")
+    chat_parser.add_argument(
+        "--real", action="store_true", help="智能体用真实模型（默认离线规则式假智能体）"
+    )
+    chat_parser.add_argument("--yes", action="store_true", help="确认要花真实 API 的钱")
+
+    feishu_parser = subparsers.add_parser("feishu", help="启动飞书机器人（长连接）")
+    feishu_parser.add_argument("--tenant", default="demo_company", help="租户 id")
+    feishu_parser.add_argument(
+        "--real", action="store_true", help="智能体用真实模型（默认离线规则式假智能体）"
+    )
+    feishu_parser.add_argument("--yes", action="store_true", help="确认要花真实 API 的钱")
+
     purge_parser = subparsers.add_parser("purge", help="删除一个租户在数据库里的全部数据")
     purge_parser.add_argument("--tenant", required=True, help="租户 id，例如 demo_company")
     purge_parser.add_argument("--yes", action="store_true", help="确认真正删除；不加时只预览")
@@ -239,6 +253,62 @@ def run_serve(host: str, port: int) -> int:
     return 0
 
 
+def _agent_client(use_real: bool, yes: bool, tenant_id: str):
+    """智能体的模型客户端：默认离线规则式假智能体，--real 才接真模型。
+
+    防误花纪律和 run 命令一致：真实模式必须显式 --yes。
+    """
+
+    if not use_real:
+        from market_sim.llm.fake_agent import FakeAgentClient
+
+        return FakeAgentClient()
+    if not yes:
+        print(
+            "真实模式要花 API 的钱。确认后请加 --yes 重跑；"
+            "离线演示直接用默认模式（不加 --real）即可。"
+        )
+        return None
+    from market_sim.llm.real import build_real_client
+
+    return build_real_client("agent", tenant_id)
+
+
+def _api_base() -> str:
+    import os
+
+    return os.environ.get("API_BASE_URL", "http://localhost:8000")
+
+
+def run_chat(args) -> int:
+    from market_sim.channels.cli import run_chat_cli
+    from market_sim.db import create_db_engine, init_db
+
+    client = _agent_client(args.real, args.yes, args.tenant)
+    if client is None:
+        return 1
+    engine = create_db_engine()
+    init_db(engine)
+    print(f"租户：{args.tenant}    模拟服务：{_api_base()}")
+    return run_chat_cli(args.tenant, _api_base(), client, engine)
+
+
+def run_feishu(args) -> int:
+    from market_sim.channels.feishu import run_feishu_bot
+    from market_sim.db import create_db_engine, init_db
+
+    client = _agent_client(args.real, args.yes, args.tenant)
+    if client is None:
+        return 1
+    engine = create_db_engine()
+    init_db(engine)
+    try:
+        return run_feishu_bot(args.tenant, _api_base(), client, engine)
+    except (ConfigError, EngineError) as exc:
+        print(exc)
+        return 1
+
+
 def main() -> int:
     args = build_parser().parse_args()
     if args.command == "check":
@@ -247,6 +317,10 @@ def main() -> int:
         return run_simulation_command(args)
     if args.command == "serve":
         return run_serve(args.host, args.port)
+    if args.command == "chat":
+        return run_chat(args)
+    if args.command == "feishu":
+        return run_feishu(args)
     if args.command == "purge":
         return run_purge(args.tenant, args.yes)
     if args.command == "cleanup-chat":
