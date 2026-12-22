@@ -68,32 +68,26 @@ def validate_overrides(overrides: dict) -> dict:
     return nested
 
 
-def run_experiment(
+def prepare_experiment(
+    engine,
     tenant_id: str,
     product_id: str,
     platform_id: str,
     n: int | None,
     overrides_flat: dict,
-    *,
     question: str = "",
-    seed: int | None = None,
-    llm_mode: str | None = None,
-    engine=None,
-    output_root=None,
     experiment_id: str | None = None,
-    progress_callback=None,
-) -> dict:
-    """跑一次完整的对照实验，返回实验记录 dict。失败抛 EngineError（中文）。"""
+) -> tuple[str, str]:
+    """校验 + 写 queued 记录，返回 (experiment_id, baseline_run_id)。
 
-    nested_overrides = validate_overrides(overrides_flat)
-    if engine is None:
-        engine = create_db_engine()
+    API 入队时调用：记录先存在，worker 什么时候启动都不怕 404。
+    """
+
+    validate_overrides(overrides_flat)  # 只校验，嵌套翻译在 execute 里再做（幂等）
     init_db(engine)
-
     experiment_id = experiment_id or make_experiment_id()
     baseline_run_id = make_run_id()
     question = question or f"对照实验：{product_id} 改 {sorted(overrides_flat)} 前后对比"
-
     create_experiment(
         engine,
         tenant_id,
@@ -105,6 +99,33 @@ def run_experiment(
         overrides=dict(overrides_flat),
         baseline_run_id=baseline_run_id,
     )
+    return experiment_id, baseline_run_id
+
+
+def execute_experiment(
+    engine,
+    tenant_id: str,
+    experiment_id: str,
+    *,
+    seed: int | None = None,
+    llm_mode: str | None = None,
+    output_root=None,
+    progress_callback=None,
+) -> dict:
+    """跑已入队的实验（两臂串行 + 分析），返回最终记录。worker 和 CLI 共用。"""
+
+    from market_sim.db import get_experiment
+
+    record = get_experiment(engine, tenant_id, experiment_id)
+    if record is None:
+        raise EngineError(f"实验不存在：{experiment_id}")
+    product_id = record["product_id"]
+    platform_id = record["platform_id"]
+    n = record["n_personas"]
+    overrides_flat = record["overrides"]
+    question = record["question"]
+    baseline_run_id = record["baseline_run_id"]
+    nested_overrides = validate_overrides(overrides_flat)
 
     try:
         # ---- 基准臂：正常生成人设 ----
@@ -120,7 +141,7 @@ def run_experiment(
             engine=engine,
             output_root=output_root,
             run_id=baseline_run_id,
-            progress_callback=progress_callback,
+            progress_callback=_arm_progress(progress_callback, 0),
         )
     except EngineError as exc:
         update_experiment(
@@ -147,12 +168,12 @@ def run_experiment(
             engine=engine,
             output_root=output_root,
             run_id=variant_run_id,
-            progress_callback=progress_callback,
+            progress_callback=_arm_progress(progress_callback, len(baseline_reload.personas)),
         )
     except EngineError as exc:
         update_experiment(
             engine, tenant_id, experiment_id, status="failed",
-            variant_run_id=None, error=f"变体臂失败：{exc}",
+            error=f"变体臂失败：{exc}",
         )
         raise EngineError(f"对照实验失败：变体臂没跑完（基准臂报告完好）——{exc}") from None
 
@@ -192,6 +213,53 @@ def run_experiment(
         comparison=comparison,
         usage=usage,
     )
-    from market_sim.db import get_experiment
-
     return get_experiment(engine, tenant_id, experiment_id)
+
+
+def _arm_progress(progress_callback, offset: int):
+    """实验进度的适配器：两臂合计进度（变体臂加偏移量）。
+
+    progress_callback 收的是 (done, total)——total 固定为两臂人数之和，
+    变体臂的 done 加基准臂人数偏移。没传回调时返回 None。
+    """
+
+    if progress_callback is None:
+        return None
+
+    def report(done, total):
+        progress_callback(done + offset, total * 2)
+
+    return report
+
+
+def run_experiment(
+    tenant_id: str,
+    product_id: str,
+    platform_id: str,
+    n: int | None,
+    overrides_flat: dict,
+    *,
+    question: str = "",
+    seed: int | None = None,
+    llm_mode: str | None = None,
+    engine=None,
+    output_root=None,
+    experiment_id: str | None = None,
+    progress_callback=None,
+) -> dict:
+    """prepare + execute 的组合：CLI 和测试用的一站式入口。失败抛 EngineError（中文）。"""
+
+    if engine is None:
+        engine = create_db_engine()
+    experiment_id, _baseline_run_id = prepare_experiment(
+        engine, tenant_id, product_id, platform_id, n, overrides_flat, question, experiment_id
+    )
+    return execute_experiment(
+        engine,
+        tenant_id,
+        experiment_id,
+        seed=seed,
+        llm_mode=llm_mode,
+        output_root=output_root,
+        progress_callback=progress_callback,
+    )
