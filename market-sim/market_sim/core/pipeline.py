@@ -25,6 +25,7 @@ from market_sim.core.simulate import simulate_all
 from market_sim.core.stats import compute_stats
 from market_sim.db import create_db_engine, init_db, save_run, update_run_status
 from market_sim.llm.fake import FakeLLMClient
+from market_sim.llm.real import build_real_client
 from market_sim.schemas import RUN_ID_PATTERN, SimulationRun
 
 DEFAULT_QUESTION = "帮我评估这个商品上线前的用户接受度"
@@ -50,7 +51,9 @@ def run_simulation(
     question: str = "",
     seed: int | None = None,
     overrides: dict | None = None,
-    fake_llm: bool,
+    fake_llm: bool | None = None,
+    llm_mode: str | None = None,
+    product_overrides: dict | None = None,
     engine=None,
     output_root: Path | None = None,
     run_id: str | None = None,
@@ -58,10 +61,11 @@ def run_simulation(
 ) -> SimulationRun:
     """执行一次完整的 fake 模拟并写入数据库和本地文件。"""
 
-    if not fake_llm:
-        raise EngineError("B3a 只允许使用 --fake-llm；真实模型接入要到后面的阶段")
+    mode = _resolve_llm_mode(fake_llm, llm_mode)
     if overrides:
-        raise EngineError("B3a 还不支持对照实验 overrides")
+        raise EngineError(
+            "overrides 参数已在 A1 由 product_overrides 取代（语义更明确：改的是商品字段）"
+        )
 
     knowledge = load_knowledge(tenant_id)
     if platform_id not in knowledge.platforms:
@@ -70,6 +74,11 @@ def run_simulation(
         raise EngineError(f"租户 {tenant_id} 没有商品 {product_id}")
     platform = knowledge.platforms[platform_id]
     product = knowledge.products[product_id]
+    if product_overrides:
+        # 评估实验专用：深合并覆盖商品字段（比如改价格做降级对照）。
+        # 只在内存里改副本，绝不动磁盘上的商品文件。
+        merged = _deep_merge(product.model_dump(), product_overrides)
+        product = type(product)(**merged)
 
     settings = knowledge.tenant.simulation
     if n is None:
@@ -111,19 +120,48 @@ def run_simulation(
     analysis: dict = {}
     fatal_message = ""
 
-    llm_client = FakeLLMClient()
+    usage_collector: dict = {}
+    if mode == "real":
+        # 真实模式按用途分别装配（人设/购物/分析可以用不同模型、不同思考开关）。
+        persona_client = UsageRecorder(
+            build_real_client("persona", tenant_id), "persona", usage_collector
+        )
+        shopper_client = UsageRecorder(
+            build_real_client("shopper", tenant_id), "shopper", usage_collector
+        )
+        analysis_client = UsageRecorder(
+            build_real_client("analysis", tenant_id), "analysis", usage_collector
+        )
+    else:
+        llm_client = FakeLLMClient()
+        # fake 模式同样记账（token 是假客户端编的对象，结构真实、数值无意义），
+        # 这样真假模式的 stats 结构完全一致，下游不用分叉。
+        persona_client = UsageRecorder(llm_client, "persona", usage_collector)
+        shopper_client = UsageRecorder(llm_client, "shopper", usage_collector)
+        analysis_client = UsageRecorder(llm_client, "analysis", usage_collector)
     try:
-        try:
-            personas = generate_personas(platform, product, n, seed, llm_client)
-        except Exception as exc:
-            raise EngineError(f"生成人设失败：{exc}") from exc
+        # 人设生成的整体重试：实测免费小模型有随机失败率（同样输入时好时坏），
+        # 一批失败不该直接炸掉整个 20 人运行。重试的是整个生成阶段，
+        # 校验标准不放松，每次重试的 token 照常记账。
+        # 注意：重试在这一层而不是 generate_personas 内部——函数内部的失败语义
+        # 是验收合同，不能变。
+        personas = []
+        last_error = None
+        for _attempt in range(3):
+            try:
+                personas = generate_personas(platform, product, n, seed, persona_client)
+                break
+            except Exception as exc:  # noqa: BLE001 —— 统一成 EngineError，见下面
+                last_error = exc
+        else:
+            raise EngineError(f"生成人设失败：{last_error}") from last_error
 
         journeys, errors = asyncio.run(
             simulate_all(
                 personas,
                 product,
                 platform,
-                llm_client,
+                shopper_client,
                 settings.max_concurrency,
                 progress_callback=progress_callback,
             )
@@ -135,9 +173,13 @@ def run_simulation(
 
         evidence = select_evidence(personas, journeys, platform, stats)
         try:
-            analysis = analyze(product, platform, stats, evidence, llm_client)
+            analysis = analyze(product, platform, stats, evidence, analysis_client)
         except Exception as exc:
             raise EngineError(f"生成分析失败：{exc}") from exc
+
+        # token_usage 必须在 analyze 之后记账：之前快照的话 analysis 桶永远是 0
+        # （区分度实验的真实数据抓住了这个 bug）。
+        stats["token_usage"] = _usage_summary(usage_collector, mode)
 
         finished_at = _utc_now()
         duration_min = (time.monotonic() - start_clock) / 60
@@ -153,6 +195,8 @@ def run_simulation(
             journeys=journeys,
             stats=stats,
             analysis=analysis,
+            usage=_run_usage(usage_collector, mode),
+            is_sample_data=(mode == "fake"),
         )
         markdown = render_markdown(run_view, analysis, stats)
 
@@ -168,7 +212,7 @@ def run_simulation(
             journeys=journeys,
             stats=stats,
             analysis=analysis,
-            usage={"total_tokens": 0, "cost_cny": 0, "model_label": "fake-llm（未调用真实模型）"},
+            usage=_run_usage(usage_collector, mode),
             errors=errors,
             created_at=started_at,
             updated_at=finished_at,
@@ -239,3 +283,115 @@ def _write_output_files(
         raise EngineError(
             f"数据库已保存但本地文件写出失败：{directory}（{exc.strerror or exc}）"
         ) from exc
+
+
+def _resolve_llm_mode(fake_llm: bool | None, llm_mode: str | None) -> str:
+    """决定本次用 fake 还是真实模型。
+
+    为什么 fake_llm=False 还要报错：这是 B3a 时代的参数形态，那时 False 没有意义；
+    A1 起真实模式必须显式写 llm_mode='real'，防止旧脚本在不知情的情况下误花钱。
+    （B3a 锁定验收要求 fake_llm=False 报错，这个行为和「显式才花钱」的设计正好一致。）
+    """
+
+    if fake_llm is not None and llm_mode is not None:
+        raise EngineError("fake_llm 和 llm_mode 只能传一个；新代码请用 llm_mode")
+    if llm_mode is not None:
+        if llm_mode not in ("fake", "real"):
+            raise EngineError(f"llm_mode 只能是 fake 或 real，实际是 {llm_mode!r}")
+        return llm_mode
+    if fake_llm is None or fake_llm:
+        return "fake"
+    raise EngineError(
+        "fake_llm=False 不能直接启用真实模型：请显式传 llm_mode='real'；"
+        "这样设计是为了防止旧脚本误花真实 API 的钱"
+    )
+
+
+def _deep_merge(base: dict, patch: dict) -> dict:
+    """深合并两个字典：patch 里的嵌套 dict 逐层合并，其余直接覆盖。"""
+
+    result = dict(base)
+    for key, value in patch.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = _deep_merge(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
+class UsageRecorder:
+    """包一层客户端：每次调用把 token 用量按用途记进共享收集器。
+
+    pipeline 只认识 .chat()，所以这里也只做 .chat() 的透明转发；
+    记账失败（比如返回结构缺 usage）不挡路，记 0 即可——用量是参考信息，
+    绝不能因为它把模拟本身搞挂。
+    """
+
+    def __init__(self, inner, use: str, collector: dict):
+        self._inner = inner
+        self._use = use
+        self._collector = collector
+
+    def chat(self, messages, **kwargs):
+        result = self._inner.chat(messages, **kwargs)
+        bucket = self._collector.setdefault(
+            self._use,
+            {
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "calls": 0,
+                "model": getattr(getattr(self._inner, "settings", None), "model", "unknown"),
+            },
+        )
+        usage = getattr(result, "usage", None)
+        if usage is not None:
+            bucket["input_tokens"] += getattr(usage, "prompt_tokens", 0) or 0
+            bucket["output_tokens"] += getattr(usage, "completion_tokens", 0) or 0
+        bucket["calls"] += 1
+        return result
+
+    def __getattr__(self, name):
+        # 其余属性（settings 等）透明转发给内层客户端。
+        return getattr(self._inner, name)
+
+
+def _usage_summary(collector: dict, mode: str) -> dict:
+    """stats['token_usage']：用途名平铺在顶层（验收合同），外加 total 和 mode。"""
+
+    empty = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "model": "none"}
+    summary = {"mode": mode}
+    for use in ("persona", "shopper", "analysis"):
+        bucket = collector.get(use)
+        summary[use] = dict(bucket) if bucket else dict(empty)
+    summary["total"] = {
+        "input_tokens": sum(summary[u]["input_tokens"] for u in ("persona", "shopper", "analysis")),
+        "output_tokens": sum(
+            summary[u]["output_tokens"] for u in ("persona", "shopper", "analysis")
+        ),
+    }
+    return summary
+
+
+def _run_usage(collector: dict, mode: str) -> dict:
+    """SimulationRun.usage / 前端 usage 字段的内容。"""
+
+    total_in = sum(b["input_tokens"] for b in collector.values())
+    total_out = sum(b["output_tokens"] for b in collector.values())
+    if mode != "real":
+        return {
+            "total_tokens": total_in + total_out,
+            "input_tokens": total_in,
+            "output_tokens": total_out,
+            "cost_cny": 0,
+            "model_label": "fake-llm（未调用真实模型）",
+        }
+    models = sorted({b["model"] for b in collector.values()})
+    # 花费折算需要单价，单价在 eval_pricing.yaml；这里只如实记 token，
+    # 折算交给报告和成本模块，避免在数据库里存会过期的价格。
+    return {
+        "total_tokens": total_in + total_out,
+        "input_tokens": total_in,
+        "output_tokens": total_out,
+        "cost_cny": None,
+        "model_label": " / ".join(models) + "（真实模型）",
+    }

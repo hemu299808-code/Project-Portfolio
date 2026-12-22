@@ -126,7 +126,8 @@ def analyze(product, platform, stats, evidence, llm_client) -> dict:
         {"role": "system", "content": system},
         {"role": "user", "content": user},
     ]
-    result = chat_json(llm_client, messages, AnalysisResult, max_tokens=4096)
+    # max_tokens 8192：思考模式的推理也吃输出预算，4096 实测太紧。
+    result = chat_json(llm_client, messages, AnalysisResult, max_tokens=8192)
 
     valid_ids = set(stats.get("valid_persona_ids", []))
     analysis = result.value.model_dump(mode="json")
