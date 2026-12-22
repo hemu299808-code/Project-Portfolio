@@ -356,9 +356,13 @@ def render_markdown(run_view, analysis, stats) -> str:
     离开原因分布在内部 stats 里，前端 run_view 只保留页面需要的摘要。"""
 
     if (stats.get("token_usage") or {}).get("mode", "fake") == "real":
-        disclaimer = "> ⚠️ 本报告由真实大模型驱动的模拟生成；模拟不等于真实用户调研，结论只能当假设。"
+        disclaimer = (
+            "> ⚠️ 本报告由真实大模型驱动的模拟生成；模拟不等于真实用户调研，结论只能当假设。"
+        )
     else:
-        disclaimer = "> ⚠️ 本报告由 fake 离线模型生成，只用于验证模拟流水线，不能当作真实用户调研结论。"
+        disclaimer = (
+            "> ⚠️ 本报告由 fake 离线模型生成，只用于验证模拟流水线，不能当作真实用户调研结论。"
+        )
     lines = [
         f"# {run_view['run_label']}",
         "",
@@ -437,15 +441,16 @@ def render_markdown(run_view, analysis, stats) -> str:
         if quote:
             lines.append(f"- {persona['name']}（{persona_id}）：{quote}")
 
-    lines += ["", "## 方法说明", ""]
+    lines += ["", "## 方法与局限", ""]
     if (stats.get("token_usage") or {}).get("mode", "fake") == "real":
         token_usage = stats["token_usage"]
         model_label = run_view.get("usage", {}).get("model_label", "真实模型")
         model_name = model_label.split("（")[0]
+        total = token_usage.get("total", {})
         cost_line = format_cost_line(
             model_name,
-            token_usage.get("total_input"),
-            token_usage.get("total_output"),
+            total.get("input_tokens"),
+            total.get("output_tokens"),
             pricing=load_pricing(),
         )
         lines.append(f"- 本次模拟调用真实大模型；有效 {run_view['n_personas']} 人。")
@@ -453,6 +458,12 @@ def render_markdown(run_view, analysis, stats) -> str:
     else:
         lines.append(
             f"- 本次模拟使用 fake 离线模型，未调用真实大模型；有效 {run_view['n_personas']} 人。"
+        )
+        total = (stats.get("token_usage") or {}).get("total", {})
+        lines.append(
+            f"- token 用量：输入 {total.get('input_tokens', 0)} / "
+            f"输出 {total.get('output_tokens', 0)}"
+            "（fake 模型不产生费用，数字仅用于验证记账结构）"
         )
     lines.append(
         f"- 下单 {run_view['purchased']} 人，平均购买意愿 {run_view['avg_purchase_intent']}。"

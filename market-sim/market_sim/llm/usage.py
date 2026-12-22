@@ -35,6 +35,15 @@ class TokenUsage:
             total_tokens=total_tokens,
         )
 
+    @property
+    def input_tokens(self) -> int:
+        """input/output 是业界的通俗叫法；这里做别名，免得两套叫法并存。"""
+        return self.prompt_tokens
+
+    @property
+    def output_tokens(self) -> int:
+        return self.completion_tokens
+
     def estimate_cost_cny(
         self,
         input_price_per_million: float | None,

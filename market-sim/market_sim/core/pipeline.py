@@ -123,12 +123,22 @@ def run_simulation(
     usage_collector: dict = {}
     if mode == "real":
         # 真实模式按用途分别装配（人设/购物/分析可以用不同模型、不同思考开关）。
-        persona_client = UsageRecorder(build_real_client("persona", tenant_id), "persona", usage_collector)
-        shopper_client = UsageRecorder(build_real_client("shopper", tenant_id), "shopper", usage_collector)
-        analysis_client = UsageRecorder(build_real_client("analysis", tenant_id), "analysis", usage_collector)
+        persona_client = UsageRecorder(
+            build_real_client("persona", tenant_id), "persona", usage_collector
+        )
+        shopper_client = UsageRecorder(
+            build_real_client("shopper", tenant_id), "shopper", usage_collector
+        )
+        analysis_client = UsageRecorder(
+            build_real_client("analysis", tenant_id), "analysis", usage_collector
+        )
     else:
         llm_client = FakeLLMClient()
-        persona_client = shopper_client = analysis_client = llm_client
+        # fake 模式同样记账（token 是假客户端编的对象，结构真实、数值无意义），
+        # 这样真假模式的 stats 结构完全一致，下游不用分叉。
+        persona_client = UsageRecorder(llm_client, "persona", usage_collector)
+        shopper_client = UsageRecorder(llm_client, "shopper", usage_collector)
+        analysis_client = UsageRecorder(llm_client, "analysis", usage_collector)
     try:
         try:
             personas = generate_personas(platform, product, n, seed, persona_client)
@@ -259,6 +269,8 @@ def _write_output_files(
         raise EngineError(
             f"数据库已保存但本地文件写出失败：{directory}（{exc.strerror or exc}）"
         ) from exc
+
+
 def _resolve_llm_mode(fake_llm: bool | None, llm_mode: str | None) -> str:
     """决定本次用 fake 还是真实模型。
 
@@ -330,27 +342,35 @@ class UsageRecorder:
 
 
 def _usage_summary(collector: dict, mode: str) -> dict:
-    """stats['token_usage'] 的内容：按用途分桶 + 合计。fake 模式是全零占位。"""
+    """stats['token_usage']：用途名平铺在顶层（验收合同），外加 total 和 mode。"""
 
-    if mode != "real" or not collector:
-        return {"mode": mode, "total_input": 0, "total_output": 0, "by_use": {}}
-    total_in = sum(b["input_tokens"] for b in collector.values())
-    total_out = sum(b["output_tokens"] for b in collector.values())
-    return {
-        "mode": mode,
-        "total_input": total_in,
-        "total_output": total_out,
-        "by_use": {use: dict(bucket) for use, bucket in collector.items()},
+    empty = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "model": "none"}
+    summary = {"mode": mode}
+    for use in ("persona", "shopper", "analysis"):
+        bucket = collector.get(use)
+        summary[use] = dict(bucket) if bucket else dict(empty)
+    summary["total"] = {
+        "input_tokens": sum(summary[u]["input_tokens"] for u in ("persona", "shopper", "analysis")),
+        "output_tokens": sum(
+            summary[u]["output_tokens"] for u in ("persona", "shopper", "analysis")
+        ),
     }
+    return summary
 
 
 def _run_usage(collector: dict, mode: str) -> dict:
     """SimulationRun.usage / 前端 usage 字段的内容。"""
 
-    if mode != "real" or not collector:
-        return {"total_tokens": 0, "cost_cny": 0, "model_label": "fake-llm（未调用真实模型）"}
     total_in = sum(b["input_tokens"] for b in collector.values())
     total_out = sum(b["output_tokens"] for b in collector.values())
+    if mode != "real":
+        return {
+            "total_tokens": total_in + total_out,
+            "input_tokens": total_in,
+            "output_tokens": total_out,
+            "cost_cny": 0,
+            "model_label": "fake-llm（未调用真实模型）",
+        }
     models = sorted({b["model"] for b in collector.values()})
     # 花费折算需要单价，单价在 eval_pricing.yaml；这里只如实记 token，
     # 折算交给报告和成本模块，避免在数据库里存会过期的价格。

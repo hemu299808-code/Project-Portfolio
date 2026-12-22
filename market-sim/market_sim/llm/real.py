@@ -76,7 +76,9 @@ class RealClient(LLMClient):
             raise
 
 
-def build_real_client(use: str, tenant_id: str = "demo_company") -> RealClient:
+def build_real_client(
+    use: str, tenant_id: str = "demo_company", timeout_seconds: float = 120.0
+) -> RealClient:
     """从租户配置和环境变量装配真实客户端。
 
     use：persona / shopper / analysis（决定思考模式默认值）。
@@ -95,7 +97,7 @@ def build_real_client(use: str, tenant_id: str = "demo_company") -> RealClient:
             f"缺少密钥：请在 .env 里设置 {env_name}（或对应的 *_FILE 文件）；"
             "密钥只放在本地 .env，不要写进代码或配置"
         )
-    return RealClient(settings, use)
+    return RealClient(settings, use, timeout_seconds=timeout_seconds)
 
 
 def _purpose_of(use: str) -> str:

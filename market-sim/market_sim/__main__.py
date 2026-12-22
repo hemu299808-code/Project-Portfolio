@@ -56,7 +56,9 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--platform", required=True, help="平台 id，例如 amazon_us")
     run_parser.add_argument("--n", type=int, default=None, help="模拟人数，默认用租户配置")
     run_parser.add_argument("--fake-llm", action="store_true", help="使用离线假模型（不花钱）")
-    run_parser.add_argument("--yes", action="store_true", help="确认要花真实 API 的钱（真实模式必填）")
+    run_parser.add_argument(
+        "--yes", action="store_true", help="确认要花真实 API 的钱（真实模式必填）"
+    )
     run_parser.add_argument("--question", default="", help="本次模拟想回答的问题")
     run_parser.add_argument("--seed", type=int, default=None, help="随机种子；传入后结果可复现")
 
@@ -112,15 +114,18 @@ def _cost_preview(args) -> str:
             model = None
         prices = (pricing.get("models") or {}).get(model or "", {})
         if prices:
-            cost = est_in / 1_000_000 * prices["input_per_million"] + est_out / 1_000_000 * prices[
-                "output_per_million"
-            ]
+            cost = (
+                est_in / 1_000_000 * prices["input_per_million"]
+                + est_out / 1_000_000 * prices["output_per_million"]
+            )
             return (
-                f"粗估：{n} 位买家约消耗输入 {est_in / 10000:.0f} 万 / 输出 {est_out / 1000:.0f} 千 token，"
+                f"粗估：{n} 位买家约消耗输入 {est_in / 10000:.0f} 万 token"
+                f" / 输出 {est_out / 1000:.0f} 千 token，"
                 f"按 eval_pricing.yaml 里 {model} 的单价约 ¥{cost:.2f}（实际以运行后统计为准）。"
             )
         return (
-            f"粗估：{n} 位买家约消耗输入 {est_in / 10000:.0f} 万 / 输出 {est_out / 1000:.0f} 千 token；"
+            f"粗估：{n} 位买家约消耗输入 {est_in / 10000:.0f} 万 token"
+            f" / 输出 {est_out / 1000:.0f} 千 token；"
             "eval_pricing.yaml 没有该模型单价，请查官方价格页后自行折算。"
         )
     except Exception:  # noqa: BLE001 —— 预估只是提示，失败不挡主流程
@@ -198,6 +203,21 @@ def run_cleanup_chat(tenant_id: str) -> int:
         return 1
 
 
+def resolve_serve_llm_mode() -> str:
+    """接口服务用真模型还是假模型：默认 fake，显式设 MARKET_SIM_LLM_MODE=real 才花钱。
+
+    为什么默认 fake：前端联调会反复触发运行，默认真实模式等于在后台悄悄烧钱。
+    """
+
+    import os
+
+    mode = os.environ.get("MARKET_SIM_LLM_MODE", "fake").strip().lower()
+    if mode not in ("fake", "real"):
+        print(f"MARKET_SIM_LLM_MODE 只能是 fake 或 real，实际是 {mode!r}；已按 fake 处理")
+        return "fake"
+    return mode
+
+
 def run_serve(host: str, port: int) -> int:
     """启动接口服务。密钥和数据库地址只从环境变量读，打印时不泄露。"""
     import os
@@ -209,7 +229,11 @@ def run_serve(host: str, port: int) -> int:
     tenant = os.environ.get("MARKET_SIM_TENANT", "demo_company")
     print(f"租户：{tenant}")
     print(f"数据库：{mask_database_url(get_database_url())}")
-    print("模型：fake（离线假模型，B3b 阶段不联网不花钱）")
+    mode = resolve_serve_llm_mode()
+    if mode == "real":
+        print("模型：真实大模型（MARKET_SIM_LLM_MODE=real；每次运行都会产生费用）")
+    else:
+        print("模型：fake（离线假模型，不联网不花钱；设 MARKET_SIM_LLM_MODE=real 切换真实模式）")
     print(f"接口服务启动在 http://{host}:{port}")
     uvicorn.run("market_sim.api.app:create_app", host=host, port=port, factory=True)
     return 0

@@ -39,7 +39,10 @@ class FakeOpenAIServer:
                     "choices": [
                         {
                             "index": 0,
-                            "message": {"role": "assistant", "content": json.dumps(payload, ensure_ascii=False)},
+                            "message": {
+                                "role": "assistant",
+                                "content": json.dumps(payload, ensure_ascii=False),
+                            },
                             "finish_reason": "stop",
                         }
                     ],
@@ -58,12 +61,47 @@ class FakeOpenAIServer:
             body = {
                 "id": "chatcmpl-test",
                 "model": "test-model",
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": text},
+                        "finish_reason": "stop",
+                    }
+                ],
                 "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
             }
         else:
             body = {"error": {"message": "server error", "type": "server_error"}}
         self.responses.append({"status": status, "body": body})
+
+    def add_error(self, status, message):
+        """排队一个带自定义报文的错误响应（比如厂商不认识某参数）。"""
+        self.responses.append(
+            {"status": status, "body": {"error": {"message": message, "type": "invalid_request"}}}
+        )
+
+    def add_slow_response(self, delay_seconds, payload=None):
+        """排队一个慢响应：先睡 delay 再正常返回，用于触发客户端超时。"""
+        item = {
+            "status": 200,
+            "delay": delay_seconds,
+            "body": {
+                "id": "chatcmpl-test",
+                "model": "test-model",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": json.dumps(payload or {"ok": 1}),
+                        },
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            },
+        }
+        self.responses.append(item)
 
     def url(self):
         return f"http://127.0.0.1:{self.port}/v1"
@@ -80,7 +118,14 @@ class FakeOpenAIServer:
                     if server_self.responses:
                         item = server_self.responses.pop(0)
                     else:
-                        item = {"status": 500, "body": {"error": {"message": "no scripted response"}}}
+                        item = {
+                            "status": 500,
+                            "body": {"error": {"message": "no scripted response"}},
+                        }
+                if item.get("delay"):
+                    import time as _time
+
+                    _time.sleep(item["delay"])
                 data = json.dumps(item["body"], ensure_ascii=False).encode("utf-8")
                 self.send_response(item["status"])
                 self.send_header("Content-Type", "application/json")
@@ -118,6 +163,7 @@ def real_settings(fake_server, monkeypatch):
 
 
 # ---------- 2.1 真实客户端装配 ----------
+
 
 def test_01_missing_key_chinese_error(monkeypatch):
     """[1] 防的：密钥缺失时报英文或泄露内部细节。必须中文提示且不出现密钥值。"""
@@ -159,7 +205,44 @@ def test_05_key_never_in_exception(real_settings):
         assert "sk-" not in str(exc)
 
 
+def test_02_file_based_key(tmp_path, monkeypatch):
+    """[2] 防的：*_FILE 密钥方式在真实装配链路失效。文件密钥要优先于环境变量。"""
+    key_file = tmp_path / "key.txt"
+    key_file.write_text("test-file-key-123", encoding="utf-8")
+    monkeypatch.setenv("LLM_PROVIDER", "siliconflow")
+    monkeypatch.setenv("SILICONFLOW_API_KEY_FILE", str(key_file))
+    from market_sim.config import resolve_llm_settings
+
+    settings = resolve_llm_settings("simulate", tenant_id="demo_company")
+    assert settings.api_key == "test-file-key-123"
+
+
+def test_03_env_model_override(monkeypatch):
+    """[3] 防的：模型名在代码里写死。LLM_MODEL 必须能覆盖租户配置。"""
+    monkeypatch.setenv("LLM_MODEL", "override-model-x")
+    from market_sim.config import resolve_llm_settings
+
+    settings = resolve_llm_settings("simulate", tenant_id="demo_company")
+    assert settings.model == "override-model-x"
+
+
+def test_06_vendor_400_strips_thinking(real_settings, capsys):
+    """[6] 防的：厂商不认识思考参数时直接挂死。要自动摘掉重试成功 + stderr 中文说明。"""
+    fake_server = real_settings
+    fake_server.add_error(400, "unknown parameter: enable_thinking")
+    fake_server.add_json_response({"ok": 1})
+    from market_sim.llm.real import build_real_client
+
+    client = build_real_client("analysis", tenant_id="demo_company")  # analysis 默认开思考
+    result = client.chat([{"role": "user", "content": "hi"}])
+    assert result.content
+    assert len(fake_server.requests) == 2
+    err = capsys.readouterr().err
+    assert "思考" in err
+
+
 # ---------- 2.2 chat_json 传输层行为 ----------
+
 
 def test_07_valid_json_passes(real_settings):
     """[7] 防的：正常路径回归。合法 JSON 一次通过。"""
@@ -212,7 +295,76 @@ def test_13_usage_parsed(real_settings):
     assert result.usage.output_tokens == 45
 
 
+def test_08_fenced_json_stripped(real_settings):
+    """[8] 防的：模型爱加 ```json 围栏导致解析失败。围栏必须能剥掉。"""
+    fake_server = real_settings
+    fake_server.add_text_response('```json\n{"answer": 5}\n```')
+    from pydantic import BaseModel
+
+    from market_sim.llm.json_client import chat_json
+    from market_sim.llm.real import build_real_client
+
+    class S(BaseModel):
+        answer: int
+
+    client = build_real_client("shopper", tenant_id="demo_company")
+    result = chat_json(client, [{"role": "user", "content": "q"}], S)
+    assert result.value.answer == 5
+
+
+def test_10_persistent_bad_json_raises(real_settings):
+    """[10] 防的：模型一直返回坏 JSON 时死循环。超过重试次数必须报错，且不带密钥。"""
+    fake_server = real_settings
+    for _ in range(5):
+        fake_server.add_text_response("完全不是JSON的输出")
+    from pydantic import BaseModel
+
+    from market_sim.core.errors import EngineError
+    from market_sim.llm.json_client import chat_json
+    from market_sim.llm.real import build_real_client
+
+    class S(BaseModel):
+        answer: int
+
+    client = build_real_client("shopper", tenant_id="demo_company")
+    with pytest.raises(EngineError) as excinfo:
+        chat_json(client, [{"role": "user", "content": "q"}], S)
+    assert "sk-" not in str(excinfo.value)
+
+
+def test_11_server_500_chinese_summary(real_settings):
+    """[11] 防的：服务器 500 时抛看不懂的英文堆栈。最终异常必须是中文概括。"""
+    import re
+
+    fake_server = real_settings
+    for _ in range(4):  # SDK 内部会重试 500，多排几个保证耗尽
+        fake_server.add_text_response("", status=500)
+    from market_sim.llm.real import build_real_client
+
+    client = build_real_client("shopper", tenant_id="demo_company")
+    with pytest.raises(Exception) as excinfo:
+        client.chat([{"role": "user", "content": "hi"}])
+    assert re.search(r"[\u4e00-\u9fff]", str(excinfo.value)), "异常里要有中文概括"
+
+
+def test_12_timeout_chinese_no_leak(real_settings):
+    """[12] 防的：超时异常泄露请求体（可能含商品内部信息）。必须中文且不泄露。"""
+    import re
+
+    fake_server = real_settings
+    fake_server.add_slow_response(2.0)
+    from market_sim.llm.real import build_real_client
+
+    client = build_real_client("shopper", tenant_id="demo_company", timeout_seconds=0.3)
+    with pytest.raises(Exception) as excinfo:
+        client.chat([{"role": "user", "content": "内部敏感标记XYZ123"}])
+    message = str(excinfo.value)
+    assert re.search(r"[\u4e00-\u9fff]", message), "超时异常要有中文"
+    assert "XYZ123" not in message, "异常不能泄露请求体内容"
+
+
 # ---------- 2.3 思考模式 ----------
+
 
 def test_14_default_thinking_params(real_settings):
     """[14] 防的：思考模式乱开浪费钱。人设/购物默认关、分析默认开。"""
@@ -240,6 +392,31 @@ def test_16_extra_body_passthrough(real_settings):
     client = build_real_client("shopper", tenant_id="demo_company")
     client.chat([{"role": "user", "content": "hi"}], extra_body={"custom_flag": 7})
     assert fake_server.requests[0].get("custom_flag") == 7
+
+
+def test_15_env_override_thinking(real_settings, monkeypatch):
+    """[15] 防的：思考模式默认值写死。环境变量必须能覆盖任一用途的默认。"""
+    fake_server = real_settings
+    fake_server.add_json_response({"ok": 1})
+    monkeypatch.setenv("MARKET_SIM_THINKING_SHOPPER", "true")
+    from market_sim.llm.real import build_real_client
+
+    client = build_real_client("shopper", tenant_id="demo_company")
+    client.chat([{"role": "user", "content": "hi"}])
+    assert fake_server.requests[0].get("enable_thinking") is True
+
+
+def test_17_retry_request_has_no_thinking(real_settings):
+    """[17] 防的：降级后还带着厂商不认识的参数重试。重试请求里必须没有该参数。"""
+    fake_server = real_settings
+    fake_server.add_error(400, "unknown parameter: enable_thinking")
+    fake_server.add_json_response({"ok": 1})
+    from market_sim.llm.real import build_real_client
+
+    client = build_real_client("analysis", tenant_id="demo_company")
+    client.chat([{"role": "user", "content": "hi"}])
+    assert len(fake_server.requests) == 2
+    assert "enable_thinking" not in fake_server.requests[1]
 
 
 # ---------- 2.4 用量记账和报告 ----------
@@ -280,7 +457,7 @@ def test_19_report_contains_model_and_tokens(tmp_path):
     run = run_simulation(
         "demo_company", "pulppal-juicer", "amazon_us", 2, question="测试", fake_llm=True, seed=42
     )
-    from market_sim.db import create_db_engine, init_db, load_report
+    from market_sim.db import create_db_engine, init_db
 
     engine = create_db_engine(f"sqlite:///{tmp_path / 'r.db'}")
     init_db(engine)
@@ -329,9 +506,9 @@ def test_23_real_mode_without_yes_refuses(monkeypatch, fake_server):
     """[23] 防的：误点一下就花钱。不带 --yes 必须拒绝且零请求发出。"""
     monkeypatch.setenv("LLM_BASE_URL", fake_server.url())
     monkeypatch.setenv("LLM_MODEL", "test-model")
-    from market_sim.__main__ import main
-
     import sys
+
+    from market_sim.__main__ import main
 
     argv = sys.argv
     sys.argv = [
@@ -383,6 +560,67 @@ def test_25_fake_llm_flag_unchanged():
         timeout=120,
     )
     assert result.returncode == 0, result.stderr[-500:]
+
+
+def test_24_real_mode_with_yes_executes(real_settings, tmp_path, capsys):
+    """[24] 防的：--yes 挡了正常执行。带 --yes 的真实模式必须能跑通（离线假服务器）。"""
+    fake_server = real_settings
+    # n=1 且买家第一环节就离开：人设批次 1 次 + 环节决定 1 次 + 分析 1 次，
+    # 多排几份防止校验重试把队列打错位。
+    # 人设校验很严：id 要和骨架一一对应、年龄要落在骨架年龄段、
+    # review_reading_habit 必须合法。骨架是代码抽样的，直接复算出来构造匹配响应。
+    from market_sim.config import load_knowledge
+    from market_sim.core.personas import sample_persona_skeletons
+
+    platform = load_knowledge("demo_company").platforms["amazon_us"]
+    skeleton = sample_persona_skeletons(platform, 1, 42)[0]
+    age_low = int(skeleton["age_band"].split("-")[0])
+    persona_batch = {
+        "personas": [
+            {
+                "id": skeleton["id"],
+                "name": "Emma",
+                "age": age_low + 2,
+                "review_reading_habit": "normal",
+                "motivation": "想买榨汁机",
+            }
+        ]
+    }
+    stage_leave = {
+        "stage": "search_card",
+        "decision": "leave",
+        "leave_reason_topic": "price",
+        "purchase_intent": 20,
+        "reasoning": "太贵了",
+        "quote_zh": "太贵了",
+        "quote_en": "too expensive",
+    }
+    analysis = {
+        "one_page_summary": ["1 位有效买家中 0 人下单（0%），平均购买意愿 20。"],
+        "top_actions": [],
+        "caveats": [],
+    }
+    for payload in [persona_batch, persona_batch, stage_leave, stage_leave, analysis, analysis]:
+        fake_server.add_json_response(payload)
+
+    import argparse
+
+    from market_sim.__main__ import run_simulation_command
+
+    args = argparse.Namespace(
+        tenant="demo_company",
+        product="pulppal-juicer",
+        platform="amazon_us",
+        n=1,
+        fake_llm=False,
+        yes=True,
+        question="测试",
+        seed=42,
+    )
+    code = run_simulation_command(args)
+    out = capsys.readouterr().out
+    assert code == 0, f"真实模式带 --yes 应该执行成功；输出：{out}"
+    assert "运行完成" in out
 
 
 def test_26_serve_defaults_to_fake(capsys):

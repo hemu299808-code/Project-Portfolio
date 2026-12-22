@@ -8,6 +8,7 @@
   会在启动时被标记成 failed（见 app.py 的启动恢复），不会悄悄丢任务。
 """
 
+import os
 import queue
 import threading
 
@@ -69,7 +70,7 @@ class RunQueue:
                     platform_id,
                     n,
                     question=question,
-                    fake_llm=True,
+                    llm_mode=os.environ.get("MARKET_SIM_LLM_MODE", "fake"),
                     engine=self.engine,
                     run_id=run_id,
                     progress_callback=lambda done, total, rid=run_id: self._set_progress(

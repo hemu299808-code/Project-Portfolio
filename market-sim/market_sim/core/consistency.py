@@ -8,7 +8,8 @@
 import re
 
 # 「6 人（30%）」的各种变体：全角/半角括号、有无空格。
-COUNT_PERCENT_RE = re.compile(r"(\d+)\s*人\s*[（(]\s*(\d+(?:\.\d+)?)\s*%[)）]")
+# 「6 人（30%）」「6 人下单（30%）」都算：人和括号之间允许至多 4 个非数字字符（动词）。
+COUNT_PERCENT_RE = re.compile(r"(\d+)\s*人[^\d（(]{0,4}[（(]\s*(\d+(?:\.\d+)?)\s*%[)）]")
 
 
 def extract_count_percent(text: str) -> tuple[int, float] | None:
